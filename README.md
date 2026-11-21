@@ -1,3 +1,4 @@
+
 # E-Commerce Microservices Application
 
 A full-stack MERN e-commerce application built with microservices architecture, featuring 4 separate Node.js backend services and a React frontend.
@@ -346,3 +347,5 @@ For support and questions:
 - **Admin Dashboard**: Administrative interface
 - **Analytics**: Order and user analytics
 - **Payment Integration**: Real payment gateway integration
+
+
