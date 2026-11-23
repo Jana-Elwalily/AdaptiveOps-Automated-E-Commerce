@@ -92,27 +92,30 @@ const OrderSchema = new mongoose.Schema({
   timestamps: true
 });
 
-// Generate order number before saving
-OrderSchema.pre('save', async function(next) {
-  if (this.isNew) {
+// Generate order number and calculate totals before validation
+OrderSchema.pre('validate', async function() {
+  if (this.isNew && !this.orderNumber) {
     const count = await mongoose.model('Order').countDocuments();
     this.orderNumber = `ORD-${Date.now()}-${String(count + 1).padStart(4, '0')}`;
   }
-  next();
-});
 
-// Calculate totals before saving
-OrderSchema.pre('save', function(next) {
   // Calculate item totals
   this.items.forEach(item => {
     item.total = item.price * item.quantity;
   });
 
-  // Calculate pricing
-  this.pricing.subtotal = this.items.reduce((sum, item) => sum + item.total, 0);
-  this.pricing.total = this.pricing.subtotal + this.pricing.tax + this.pricing.shipping - this.pricing.discount;
+  // Calculate order pricing
+  if (this.pricing) {
+    this.pricing.subtotal = this.items.reduce(
+      (sum, item) => sum + item.total, 0
+    );
 
-  next();
+    this.pricing.total =
+      this.pricing.subtotal +
+      this.pricing.tax +
+      this.pricing.shipping -
+      this.pricing.discount;
+  }
 });
 
 // Update payment status
