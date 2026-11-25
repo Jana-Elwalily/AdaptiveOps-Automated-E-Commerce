@@ -33,7 +33,7 @@ spec:
         app: frontend
     spec:
       containers:
-      - image: abdelrhman11/adaptiveops-automated-e-commerce-frontend:v0
+      - image: abdelrhman11/adaptiveops-automated-e-commerce-frontend:v1
         name: adaptiveops-automated-e-commerce-frontend
         readinessProbe:
           httpGet:
