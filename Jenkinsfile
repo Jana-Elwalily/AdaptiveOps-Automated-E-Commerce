@@ -5,7 +5,15 @@ pipeline {
         skipDefaultCheckout(true)
         disableConcurrentBuilds()
         timestamps()
-        timeout(time: 30, unit: 'MINUTES')
+        timeout(time: 40, unit: 'MINUTES')
+    }
+
+    parameters {
+        booleanParam(
+            name: 'SIMULATE_POST_DEPLOY_FAILURE',
+            defaultValue: false,
+            description: 'Demonstrate automatic rollback after deployment'
+        )
     }
 
     stages {
@@ -26,22 +34,22 @@ pipeline {
                     test -f docker-compose.ci.yml
                     test -f ci/nginx.conf
                     test -f ci/smoke_test.py
-
+                    test -f ci/deploy.sh
                     test -f k8s/mongodb.yml
+                    test -f k8s/ci/jenkins-rbac.yml
                     test -f backend/user-service/Dockerfile
                     test -f backend/product-service/Dockerfile
                     test -f backend/cart-service/Dockerfile
                     test -f backend/order-service/Dockerfile
                     test -f frontend/Dockerfile
 
-                    echo "===== VALIDATING DOCKER COMPOSE ====="
-
                     docker compose config --quiet
-
-                    echo "===== VERIFYING REQUIRED TOOLS ====="
+                    bash -n ci/deploy.sh
 
                     python3 --version
                     kind version
+
+                    kubectl --context kind-adaptiveops auth whoami
 
                     echo "Configuration validation passed"
                 '''
@@ -57,7 +65,6 @@ pipeline {
                     ).trim()
 
                     env.IMAGE_TAG = "build-${env.BUILD_NUMBER}-${commit}"
-
                     env.CI_PROJECT = "adaptiveops-ci-${env.BUILD_NUMBER}"
 
                     echo "Application image tag: ${env.IMAGE_TAG}"
@@ -75,8 +82,6 @@ pipeline {
 
                     for service in user-service product-service cart-service order-service
                     do
-                        echo "Building $service"
-
                         docker build \
                             -t "adaptiveops/$service:$IMAGE_TAG" \
                             "backend/$service"
@@ -102,12 +107,8 @@ pipeline {
                 sh '''
                     set -eu
 
-                    echo "===== VERIFYING VERSIONED IMAGES ====="
-
                     for service in user-service product-service cart-service order-service frontend
                     do
-                        echo "Verifying adaptiveops/$service:$IMAGE_TAG"
-
                         docker image inspect \
                             --format '{{.Id}}' \
                             "adaptiveops/$service:$IMAGE_TAG"
@@ -131,12 +132,7 @@ pipeline {
                             "$@"
                     }
 
-                    echo "===== VALIDATING CI CONFIGURATION ====="
-
                     compose config --quiet
-
-                    echo "===== STARTING ISOLATED CI ENVIRONMENT ====="
-
                     compose up -d --no-build
 
                     echo "===== RUNNING PYTHON SMOKE TESTS ====="
@@ -162,12 +158,7 @@ pipeline {
                                 "$@"
                         }
 
-                        echo "===== CI CONTAINER STATUS ====="
-
                         compose ps -a || true
-
-                        echo "===== CLEANING UP CI ENVIRONMENT ====="
-
                         compose down --volumes
 
                         echo "CI environment removed successfully"
@@ -181,12 +172,8 @@ pipeline {
                 sh '''
                     set -eu
 
-                    echo "===== LOADING IMAGES INTO KIND ====="
-
                     for service in user-service product-service cart-service order-service frontend
                     do
-                        echo "Loading adaptiveops/$service:$IMAGE_TAG"
-
                         kind load docker-image \
                             "adaptiveops/$service:$IMAGE_TAG" \
                             --name adaptiveops
@@ -201,16 +188,13 @@ pipeline {
             steps {
                 sh '''
                     set -eu
-
-                    echo "===== VERIFYING IMAGES INSIDE KIND ====="
+                    set +x
 
                     NODE_IMAGES=$(docker exec \
                         adaptiveops-control-plane crictl images)
 
                     for service in user-service product-service cart-service order-service frontend
                     do
-                        echo "Verifying adaptiveops/$service:$IMAGE_TAG"
-
                         echo "$NODE_IMAGES" | awk \
                             -v image="docker.io/adaptiveops/$service" \
                             -v tag="$IMAGE_TAG" \
@@ -233,15 +217,34 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy and Verify') {
+            steps {
+                withEnv([
+                    "SIMULATE_POST_DEPLOY_FAILURE=${params.SIMULATE_POST_DEPLOY_FAILURE == true}"
+                ]) {
+                    sh 'bash ci/deploy.sh'
+                }
+            }
+
+            post {
+                always {
+                    archiveArtifacts(
+                        artifacts: 'release-state/*',
+                        allowEmptyArchive: true
+                    )
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Application build, smoke testing and image distribution succeeded.'
+            echo 'AdaptiveOps CI/CD completed successfully.'
         }
 
         failure {
-            echo 'Pipeline failed. Check the failed stage and console output.'
+            echo 'Pipeline failed. Review testing, deployment and rollback logs.'
         }
 
         always {
