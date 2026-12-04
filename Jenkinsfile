@@ -34,6 +34,8 @@ pipeline {
                     test -f docker-compose.ci.yml
                     test -f ci/nginx.conf
                     test -f ci/smoke_test.py
+                    test -f seed.sh
+                    test -f smokeTest/smokeTest.py
                     test -f ci/deploy.sh
                     test -f k8s/mongodb.yml
                     test -f k8s/ci/jenkins-rbac.yml
@@ -45,6 +47,10 @@ pipeline {
 
                     docker compose config --quiet
                     bash -n ci/deploy.sh
+                    bash -n seed.sh
+                    command -v curl
+                    command -v jq
+                    python3 -c "import requests; print('Requests version:', requests.__version__)"
 
                     python3 --version
                     kind version
@@ -142,6 +148,14 @@ pipeline {
                         --ci-health
 
                     echo "Candidate images passed smoke testing"
+
+                    echo "===== SEEDING ISOLATED TEST DATABASE ====="
+                    ADAPTIVEOPS_SEED_URL=http://127.0.0.1:18082/api bash seed.sh
+
+                    echo "===== RUNNING FUNCTIONAL E-COMMERCE TESTS ====="
+                    ADAPTIVEOPS_TEST_URL=http://127.0.0.1:18082 python3 -u smokeTest/smokeTest.py
+
+                    echo "Candidate images passed functional testing"
                 '''
             }
 

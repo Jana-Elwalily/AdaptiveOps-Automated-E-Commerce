@@ -1,7 +1,9 @@
 
 #!/bin/bash
 
-BASE_URL="http://localhost:3002/api"
+set -euo pipefail
+
+BASE_URL="${ADAPTIVEOPS_SEED_URL:-http://localhost:3002/api}"
 
 declare -A CATEGORY_IDS
 
@@ -24,7 +26,7 @@ echo "Creating categories..."
 for item in "${categories[@]}"; do
   IFS='|' read -r name description slug <<< "$item"
 
-  response=$(curl -s -X POST "$BASE_URL/categories" \
+  response=$(curl -fsS --connect-timeout 5 --max-time 15 -X POST "$BASE_URL/categories" \
     -H "Content-Type: application/json" \
     -d "{\"name\":\"$name\",\"description\":\"$description\",\"slug\":\"$slug\"}")
 
@@ -52,7 +54,7 @@ create_product() {
 
   local category_id="${CATEGORY_IDS[$slug]}"
 
-  response=$(curl -s -X POST "$BASE_URL/products" \
+  response=$(curl -fsS --connect-timeout 5 --max-time 15 -X POST "$BASE_URL/products" \
     -H "Content-Type: application/json" \
     -d "{
       \"name\":\"$name\",

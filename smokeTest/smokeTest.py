@@ -2,8 +2,9 @@ import requests
 import json
 import sys
 import random
+import os
 
-mainURL = "http://localhost:8888"
+mainURL = os.environ.get("ADAPTIVEOPS_TEST_URL", "http://localhost:8888").rstrip("/")
 
 failures = []
 randomNum = random.randint(100, 10000)
@@ -119,10 +120,13 @@ try:
     productID_2 = json.loads(get_product_search_match("google").text)["products"][0]["_id"]
 except(ValueError, KeyError, IndexError, TypeError):
     productID_2 = None
-addCart(userID_2, productID_2, 1)
+if not productID_2 or productID_2 == productID_1:
+    print("Missing or non-distinct product ID 2")
+    sys.exit(1)
+secondCartAdding = addCart(userID_2, productID_2, 1)
 cart2 = checkCart(userID_2)
 # print(json.loads(cart2.text))
-check("S6: carts are separate", cart2.status_code == 200 and productID_1 not in cart2.text)
+check("S6: carts are separate", userID_1 != userID_2 and secondCartAdding.status_code == 200 and cart2.status_code == 200 and productID_2 in cart2.text and productID_1 not in cart2.text)
 
 # S7
 order = createOrder(userID_1)
@@ -146,7 +150,7 @@ check("S9: failed payment", failedPayment.status_code == 500 and json.loads(fail
 
 # S10
 duplicatedPayment = payment(orderID)
-check("S10: deplicate payment rejected", duplicatedPayment.status_code == 400 and json.loads(duplicatedPayment.text)["message"] == "Order already paid")
+check("S10: duplicate payment rejected", duplicatedPayment.status_code == 400 and json.loads(duplicatedPayment.text)["message"] == "Order already paid")
 
 
 
