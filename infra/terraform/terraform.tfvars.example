@@ -1,4 +1,4 @@
-# Copy to terraform.tfvars and fill in (terraform.tfvars is NOT pushed to Git)
+
 aws_region      = "us-east-1"
 my_ip_cidr      = "x.x.x.x/32"
 public_key_path = "~/.ssh/adaptiveops.pub"
