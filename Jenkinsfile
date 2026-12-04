@@ -23,6 +23,10 @@ pipeline {
                     echo "===== VALIDATING PROJECT FILES ====="
 
                     test -f docker-compose.yml
+                    test -f docker-compose.ci.yml
+                    test -f ci/nginx.conf
+                    test -f ci/smoke_test.py
+
                     test -f k8s/mongodb.yml
                     test -f backend/user-service/Dockerfile
                     test -f backend/product-service/Dockerfile
@@ -33,6 +37,11 @@ pipeline {
                     echo "===== VALIDATING DOCKER COMPOSE ====="
 
                     docker compose config --quiet
+
+                    echo "===== VERIFYING REQUIRED TOOLS ====="
+
+                    python3 --version
+                    kind version
 
                     echo "Configuration validation passed"
                 '''
@@ -49,7 +58,10 @@ pipeline {
 
                     env.IMAGE_TAG = "build-${env.BUILD_NUMBER}-${commit}"
 
+                    env.CI_PROJECT = "adaptiveops-ci-${env.BUILD_NUMBER}"
+
                     echo "Application image tag: ${env.IMAGE_TAG}"
+                    echo "CI project name: ${env.CI_PROJECT}"
                 }
             }
         }
@@ -105,11 +117,127 @@ pipeline {
                 '''
             }
         }
+
+        stage('Test Candidate Images') {
+            steps {
+                sh '''
+                    set -eu
+
+                    compose() {
+                        docker compose \
+                            -p "$CI_PROJECT" \
+                            -f docker-compose.yml \
+                            -f docker-compose.ci.yml \
+                            "$@"
+                    }
+
+                    echo "===== VALIDATING CI CONFIGURATION ====="
+
+                    compose config --quiet
+
+                    echo "===== STARTING ISOLATED CI ENVIRONMENT ====="
+
+                    compose up -d --no-build
+
+                    echo "===== RUNNING PYTHON SMOKE TESTS ====="
+
+                    python3 -u ci/smoke_test.py \
+                        http://127.0.0.1:18082 \
+                        --ci-health
+
+                    echo "Candidate images passed smoke testing"
+                '''
+            }
+
+            post {
+                always {
+                    sh '''
+                        set -eu
+
+                        compose() {
+                            docker compose \
+                                -p "$CI_PROJECT" \
+                                -f docker-compose.yml \
+                                -f docker-compose.ci.yml \
+                                "$@"
+                        }
+
+                        echo "===== CI CONTAINER STATUS ====="
+
+                        compose ps -a || true
+
+                        echo "===== CLEANING UP CI ENVIRONMENT ====="
+
+                        compose down --volumes
+
+                        echo "CI environment removed successfully"
+                    '''
+                }
+            }
+        }
+
+        stage('Load Images into Kubernetes') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "===== LOADING IMAGES INTO KIND ====="
+
+                    for service in user-service product-service cart-service order-service frontend
+                    do
+                        echo "Loading adaptiveops/$service:$IMAGE_TAG"
+
+                        kind load docker-image \
+                            "adaptiveops/$service:$IMAGE_TAG" \
+                            --name adaptiveops
+                    done
+
+                    echo "All five images loaded into Kubernetes"
+                '''
+            }
+        }
+
+        stage('Verify Kubernetes Images') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "===== VERIFYING IMAGES INSIDE KIND ====="
+
+                    NODE_IMAGES=$(docker exec \
+                        adaptiveops-control-plane crictl images)
+
+                    for service in user-service product-service cart-service order-service frontend
+                    do
+                        echo "Verifying adaptiveops/$service:$IMAGE_TAG"
+
+                        echo "$NODE_IMAGES" | awk \
+                            -v image="docker.io/adaptiveops/$service" \
+                            -v tag="$IMAGE_TAG" \
+                            '
+                            $1 == image && $2 == tag {
+                                found = 1
+                            }
+
+                            END {
+                                if (!found) {
+                                    exit 1
+                                }
+                            }
+                            '
+
+                        echo "[PASS] $service available inside kind"
+                    done
+
+                    echo "All five Kubernetes images verified"
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Application build and image verification succeeded.'
+            echo 'Application build, smoke testing and image distribution succeeded.'
         }
 
         failure {
