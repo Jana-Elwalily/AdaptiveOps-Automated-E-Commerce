@@ -9,11 +9,13 @@ SERVICES=(user-service product-service cart-service order-service frontend)
 CONTEXT="kind-adaptiveops"
 NAMESPACE="default"
 BASE_URL="http://127.0.0.1:18081"
+PROMETHEUS_URL="http://127.0.0.1:19090/api/v1/query"
 
 STATE_DIR="release-state"
 SNAPSHOT="$STATE_DIR/previous-images.tsv"
 
 PF_PID=""
+PROM_PF_PID=""
 DEPLOY_STARTED=0
 
 mkdir -p "$STATE_DIR"
@@ -36,6 +38,11 @@ stop_forward() {
         kill "$PF_PID" 2>/dev/null || true
         wait "$PF_PID" 2>/dev/null || true
         PF_PID=""
+    fi
+    if [[ -n "$PROM_PF_PID" ]]; then
+        kill "$PROM_PF_PID" 2>/dev/null || true
+        wait "$PROM_PF_PID" 2>/dev/null || true
+        PROM_PF_PID=""
     fi
 }
 
@@ -65,6 +72,39 @@ start_forward() {
     done
 
     cat "$STATE_DIR/port-forward.log"
+    return 1
+}
+
+start_prom_forward() {
+    if [[ -n "$PROM_PF_PID" ]]; then
+        kill "$PROM_PF_PID" 2>/dev/null || true
+        wait "$PROM_PF_PID" 2>/dev/null || true
+        PROM_PF_PID=""
+    fi
+
+    kubectl --context "$CONTEXT" \
+        -n monitoring port-forward \
+        --address 127.0.0.1 \
+        svc/prometheus 19090:9090 \
+        > "$STATE_DIR/prom-port-forward.log" 2>&1 &
+
+    PROM_PF_PID=$!
+
+    for attempt in {1..30}; do
+        if ! kill -0 "$PROM_PF_PID" 2>/dev/null; then
+            cat "$STATE_DIR/prom-port-forward.log"
+            return 1
+        fi
+
+        if grep -q "Forwarding from 127.0.0.1:19090" \
+            "$STATE_DIR/prom-port-forward.log"; then
+            return 0
+        fi
+
+        sleep 1
+    done
+
+    cat "$STATE_DIR/prom-port-forward.log"
     return 1
 }
 
@@ -189,6 +229,12 @@ echo "===== POST-DEPLOYMENT VERIFICATION ====="
 
 python3 -u ci/smoke_test.py "$BASE_URL"
 
+echo "===== PROMETHEUS METRICS VALIDATION ====="
+
+sleep 6
+start_prom_forward
+PROMETHEUS_URL="$PROMETHEUS_URL" python3 -u ci/check_metrics.py
+
 if [[ "${SIMULATE_POST_DEPLOY_FAILURE:-false}" == "true" ]]; then
     echo "DEMO: Simulating post-deployment verification failure"
     exit 1
@@ -199,3 +245,4 @@ echo "===== DEPLOYMENT SUCCESSFUL ====="
 kube get deployments
 
 DEPLOY_STARTED=0
+
