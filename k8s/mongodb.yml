@@ -39,8 +39,8 @@ spec:
             - --eval
             - db.adminCommand('ping').ok
           initialDelaySeconds: 5
-          timeoutSeconds: 5
-          periodSeconds: 10
+          timeoutSeconds: 20
+          periodSeconds: 20
           failureThreshold: 3
         ports:
         - containerPort: 27017
