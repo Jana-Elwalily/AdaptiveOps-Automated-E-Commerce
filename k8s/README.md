@@ -4,6 +4,8 @@ For the existing graduation VM follow the [presentation guide](../docs/final-int
 Use the [infrastructure guide](../infra/README.md) to initialize a fresh host.
 The manual commands below explain individual Kubernetes pieces.
 
+**Do not reapply the legacy application Deployment manifests over a versioned Jenkins release.** The standalone `k8s/*-service.yml` and `k8s/frontend.yml` files still contain older application image references. A direct apply can replace the verified images, remove metrics availability and reset replica settings. Use the controlled Jenkins rollout path only in an approved deployment window.
+
 This guide walks you through deploying our e-commerce microservices application on a local Kubernetes cluster using **kind**, managing Traefik with **Helm**, and exposing the application through **Traefik IngressRoute**.
 
 

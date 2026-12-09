@@ -1,351 +1,45 @@
+# AdaptiveOps — Automated E-Commerce Deployment Platform
 
-# E-Commerce Microservices Application
+AdaptiveOps builds, tests, deploys, monitors and rolls back a containerized e-commerce application. The graduation demonstration runs on an existing Ubuntu VM with a single-node kind cluster. It uses a React storefront, four Express APIs and a persistent MongoDB database.
 
-A full-stack MERN e-commerce application built with microservices architecture, featuring 4 separate Node.js backend services and a React frontend.
+## Architecture and tools
 
-## 🏗️ Architecture Overview
+| Layer | Implementation |
+|---|---|
+| Application | React frontend, Express user, product, cart and order services, and MongoDB. Docker builds five application images. |
+| CI/CD | Jenkins Pipeline as Code polls GitHub, tags images by build and commit, verifies candidates in disposable Docker Compose, and loads them into kind. The pipeline rolls out image updates and verifies recovery after a rejected release. |
+| Kubernetes | Traefik routes storefront and API requests to Kubernetes Services. The application runs in Deployments and MongoDB runs in a StatefulSet with a persistent volume claim. Metrics Server supplies CPU data to the HPAs. |
+| Observability | Prometheus scrapes application pods, Traefik, kube-state-metrics and kubelet/cAdvisor. Grafana provisions the AdaptiveOps dashboard. Jenkins checks fresh, release-scoped request and error metrics. |
+| Infrastructure automation | Ansible supports local audit and host bootstrap. Terraform defines the prepared AWS EC2 and S3 path. |
 
-This application demonstrates modern microservices architecture with the following components:
+[Detailed architecture](docs/final-integration/03-FINAL-ARCHITECTURE.md) · [Original application guide and API reference](docs/APPLICATION.md)
 
-```
-Frontend (React) → API Gateway → Microservices
-                                    ├── User Service (3001)
-                                    ├── Product Service (3002)
-                                    ├── Cart Service (3003)
-                                    └── Order Service (3004)
-```
+## Verified on the Ubuntu VM
 
-## 🔧 Technology Stack
+- **Build, test and deploy.** **AdaptiveOps/CI-CD-Integration-Local Build 4** built revision `5a53f0467ada` and deployed release `build-4-5a53f0467ada`. It passed seven smoke and thirteen functional checks in disposable Compose. Builds 5 and 6 verified pre-deploy rejection and post-deploy rollback. The original **AdaptiveOps/CI-CD** job has separate history, including historical Build 8 (success) and Build 9 (Kubernetes authentication failure).
+- **Persistence and autoscaling.** The controlled MongoDB readiness repair retained the original volume and all 43 application documents. The final 5 requests/s trial returned 299 HTTP 200 responses and showed traffic on three distinct product replicas during automatic scaling from two to three and back to two. An earlier 15 requests/s pilot had four client timeouts.
+- **Metrics.** Prometheus showed 12 healthy scrape targets. All 16 provisioned Grafana panel queries executed successfully. Fifteen returned data series. The backend HTTP 5xx query returned an empty result during the observation.
 
-### Backend
-- **Runtime**: Node.js with Express.js
-- **Database**: MongoDB with Mongoose ODM
-- **Authentication**: JWT tokens
-- **Architecture**: RESTful APIs with microservices
+The later product HPA and MongoDB readiness settings were verified directly on the existing cluster and recorded in `ad8fddbe` alongside the evidence. The final repository revision, including these documentation corrections, has no end-to-end Jenkins build result. [Verification report and evidence](docs/final-integration/04-VERIFICATION-REPORT.md)
 
-### Frontend
-- **Framework**: React 18
-- **Routing**: React Router
-- **State Management**: React Query + Context API
-- **HTTP Client**: Axios
-- **Styling**: CSS3 with responsive design
+## Start the graduation demonstration
 
-## 📦 Microservices
-
-### 1. User Service (Port 3001)
-- User registration and authentication
-- Profile management
-- JWT token generation and validation
-- User data persistence
-
-**Endpoints:**
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User authentication
-- `GET /api/auth/me` - Get current user
-- `GET /api/users/profile` - Get user profile
-- `PUT /api/users/profile` - Update user profile
-
-### 2. Product Service (Port 3002)
-- Product catalog management
-- Category management
-- Product search and filtering
-- Inventory tracking
-
-**Endpoints:**
-- `GET /api/products` - Get products with filtering/pagination
-- `GET /api/products/:id` - Get single product
-- `POST /api/products` - Create product (admin)
-- `PUT /api/products/:id` - Update product (admin)
-- `DELETE /api/products/:id` - Soft delete product (admin)
-- `GET /api/categories` - Get all categories
-- `POST /api/categories` - Create category (admin)
-
-### 3. Cart Service (Port 3003)
-- Shopping cart management
-- Add/remove/update cart items
-- Cart validation
-- Integration with Product Service
-
-**Endpoints:**
-- `GET /api/cart/:userId` - Get user's cart
-- `POST /api/cart/:userId/items` - Add item to cart
-- `PUT /api/cart/:userId/items/:productId` - Update cart item
-- `DELETE /api/cart/:userId/items/:productId` - Remove cart item
-- `DELETE /api/cart/:userId` - Clear entire cart
-- `POST /api/cart/:userId/validate` - Validate cart items
-
-### 4. Order Service (Port 3004)
-- Order creation and management
-- Payment processing simulation
-- Order status tracking
-- Integration with Cart and Product Services
-
-**Endpoints:**
-- `GET /api/orders/user/:userId` - Get user's orders
-- `GET /api/orders/:id` - Get single order
-- `POST /api/orders` - Create new order
-- `PUT /api/orders/:id/status` - Update order status
-- `DELETE /api/orders/:id` - Cancel order
-- `POST /api/payments/process` - Process payment
-- `POST /api/payments/refund` - Process refund
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 16+ and npm
-- MongoDB (local or cloud instance)
-
-### Installation
-
-1. **Clone the repository**
-```bash
-git clone <repository-url>
-cd ecommerce-microservices
-```
-
-2. **Install dependencies for each service**
-```bash
-
-# Install User Service dependencies
-cd backend/user-service && npm install
-
-# Install Product Service dependencies
-cd ../product-service && npm install
-
-# Install Cart Service dependencies
-cd ../cart-service && npm install
-
-# Install Order Service dependencies
-cd ../order-service && npm install
-
-# Install Frontend dependencies
-cd ../../frontend && npm install
-```
-
-3. **Set up environment variables**
-
-Create `.env` files in each service directory:
-
-**backend/user-service/.env:**
-```env
-PORT=3001
-MONGODB_URI=mongodb://localhost:27017/ecommerce_users
-JWT_SECRET=your-jwt-secret-key
-```
-
-**backend/product-service/.env:**
-```env
-PORT=3002
-MONGODB_URI=mongodb://localhost:27017/ecommerce_products
-```
-
-**backend/cart-service/.env:**
-```env
-PORT=3003
-MONGODB_URI=mongodb://localhost:27017/ecommerce_carts
-PRODUCT_SERVICE_URL=http://localhost:3002
-```
-
-**backend/order-service/.env:**
-```env
-PORT=3004
-MONGODB_URI=mongodb://localhost:27017/ecommerce_orders
-CART_SERVICE_URL=http://localhost:3003
-PRODUCT_SERVICE_URL=http://localhost:3002
-USER_SERVICE_URL=http://localhost:3001
-```
-
-**frontend/.env:**
-```env
-REACT_APP_USER_SERVICE_URL=http://localhost:3001
-REACT_APP_PRODUCT_SERVICE_URL=http://localhost:3002
-REACT_APP_CART_SERVICE_URL=http://localhost:3003
-REACT_APP_ORDER_SERVICE_URL=http://localhost:3004
-```
-
-### Running the Application
-
-
-** Run services individually**
-
-Terminal 1 - User Service:
-```bash
-cd backend/user-service && npm start
-```
-
-Terminal 2 - Product Service:
-```bash
-cd backend/product-service && npm start
-```
-
-Terminal 3 - Cart Service:
-```bash
-cd backend/cart-service && npm start
-```
-
-Terminal 4 - Order Service:
-```bash
-cd backend/order-service && npm start
-```
-
-Terminal 5 - Frontend:
-```bash
-cd frontend && npm start
-```
-
-The application will be available at:
-- Frontend: http://localhost:3000
-- User Service: http://localhost:3001
-- Product Service: http://localhost:3002
-- Cart Service: http://localhost:3003
-- Order Service: http://localhost:3004
-
-## 🎯 Features
-
-### User Features
-- **Authentication**: Register and login with JWT tokens
-- **Product Browsing**: View products with search, filtering, and pagination
-- **Shopping Cart**: Add, update, and remove items
-- **Checkout Process**: Complete order placement with shipping and payment
-- **Order Management**: View order history and track status
-- **Profile Management**: Update personal information and addresses
-
-### Admin Features (Future Enhancement)
-- Product and category management
-- Order status updates
-- Inventory management
-- User management
-
-### Technical Features
-- **Microservices Architecture**: Loosely coupled services
-- **RESTful APIs**: Standard HTTP methods and status codes
-- **Data Validation**: Input validation and error handling
-- **Cross-Service Communication**: HTTP-based service interactions
-- **Responsive Design**: Mobile-friendly user interface
-- **Error Handling**: Comprehensive error management
-- **Loading States**: User-friendly loading indicators
-
-## 📁 Project Structure
-
-```
-ecommerce-microservices/
-├── backend/
-│   ├── user-service/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── middleware/
-│   │   ├── server.js
-│   │   └── package.json
-│   ├── product-service/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── server.js
-│   │   └── package.json
-│   ├── cart-service/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── server.js
-│   │   └── package.json
-│   └── order-service/
-│       ├── models/
-│       ├── routes/
-│       ├── server.js
-│       └── package.json
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── contexts/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── App.js
-│   │   └── index.js
-│   └── package.json
-├── package.json
-└── README.md
-```
-
-## 🔧 API Testing
-
-You can test the APIs using tools like Postman or curl:
+On the existing Ubuntu VM, from the repository root:
 
 ```bash
-# Health check for all services
-curl http://localhost:3001/health
-curl http://localhost:3002/health
-curl http://localhost:3003/health
-curl http://localhost:3004/health
-
-# Register a new user
-curl -X POST http://localhost:3001/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"firstName":"John","lastName":"Doe","email":"john@example.com","password":"password123"}'
-
-# Get products
-curl http://localhost:3002/api/products
-
-# Get categories
-curl http://localhost:3002/api/categories
+bash infra/bin/presentation.sh start
+bash infra/bin/presentation.sh check
 ```
 
-## 🚀 Deployment
+The script uses the existing cluster and opens loopback forwards. Use the [store](http://127.0.0.1:8081), [Jenkins](http://127.0.0.1:8080), [Grafana](http://127.0.0.1:3000) and [Prometheus](http://127.0.0.1:9090). The [presentation guide](docs/final-integration/06-PRESENTATION-GUIDE.md) covers startup, archived evidence and troubleshooting.
 
-### Production Considerations
+**Do not reapply the legacy application Deployment manifests over the versioned Jenkins release.** Their image references can replace the verified release and lack its metrics. Use the presentation script for access to the existing demo.
 
-1. **Environment Variables**: Use proper environment variable management
-2. **Database**: Use MongoDB Atlas or other managed database services
-3. **Process Management**: Use PM2 or similar for process management
-4. **Load Balancing**: Implement load balancing for high availability
-5. **Monitoring**: Add logging and monitoring solutions
-6. **Security**: Implement rate limiting, CORS, and other security measures
+## Known limitations and future AWS deployment
 
-### Docker Deployment (Future Enhancement)
+- The demo uses one kind node and one MongoDB replica. Jenkins rollback restores application images. Recovery of data or schema changes requires a separate procedure.
+- The inherited JWT fallback and authorization gaps, development Compose port exposure and critical npm findings restrict the store to private demonstration use. See the [security assessment and migration plan](docs/final-integration/12-SECURITY-ASSESSMENT.md).
+- Prometheus evaluates alerts locally. External Alertmanager notification delivery and a separate Node Exporter deployment are pending. Grafana UI changes and monitoring history have limited persistence.
+- Terraform formatting and offline provider validation passed, as did the local Ansible audit. The repaired AWS configuration has no live plan or fresh EC2 execution result. AWS authentication, planning and provisioning require separate approval. [AWS deployment guide](docs/final-integration/11-AWS-DEPLOYMENT-GUIDE.md)
 
-Each service can be containerized with Docker:
-
-```dockerfile
-# Example Dockerfile for a service
-FROM node:16-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm install --production
-COPY . .
-EXPOSE 3001
-CMD ["npm", "start"]
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License.
-
-## 🆘 Support
-
-For support and questions:
-- Check the documentation
-- Review API endpoints and expected payloads
-- Ensure all services are running
-- Verify database connections
-- Check environment variables
-
-## 🔮 Future Enhancements
-
-- **API Gateway**: Centralized request routing and authentication
-- **Docker Containerization**: Full containerization with docker-compose
-- **Message Queues**: Async communication between services
-- **Caching**: Redis caching for improved performance
-- **Search Engine**: Elasticsearch for advanced product search
-- **File Upload**: Image upload and management
-- **Email Service**: Order confirmations and notifications
-- **Admin Dashboard**: Administrative interface
-- **Analytics**: Order and user analytics
-- **Payment Integration**: Real payment gateway integration
-
-
+[Known limitations](docs/final-integration/07-KNOWN-LIMITATIONS.md) · [Technical walkthrough](docs/final-integration/09-CODE-AND-TECHNICAL-EXPLANATION.md) · [Graduation Q&A](docs/final-integration/10-GRADUATION-DISCUSSION-QA.md) · [GitHub integration checklist](docs/final-integration/13-GITHUB-INTEGRATION-CHECKLIST.md)

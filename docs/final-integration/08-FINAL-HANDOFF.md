@@ -9,9 +9,9 @@ The Ubuntu VM serves release `build-4-5a53f0467ada` on the original kind cluster
 | Rollback | Build 6 passed its release gate, deliberately failed, restored all five Build 4 images, and passed recovery checks. Its Jenkins result is FAILURE and its recovery artifact is PASS. |
 | AWS preparation | Terraform formatting and offline provider validation passed. Local Ansible audit passed with zero changes. The fresh-host run, AWS plan and live cloud deployment await separate approval. |
 
-The final snapshot showed 12 vCPUs, 5.8 GiB available RAM and 6.4 GiB free disk. Kubernetes reported 22% CPU and 21% memory use after the traffic test. The remaining limitations are the deferred major Mongoose upgrade and the fresh AWS execution pending separate authorization. [Final platform checks](evidence/final-platform.txt) · [Known limitations](07-KNOWN-LIMITATIONS.md)
+The final snapshot showed 12 vCPUs, 5.8 GiB available RAM and 6.4 GiB free disk. Kubernetes reported 22% CPU and 21% memory use after the traffic test. The JWT migration, authorization and dependency work, and any fresh AWS execution are separate decisions. [Final platform checks](evidence/final-platform.txt) · [Known limitations](07-KNOWN-LIMITATIONS.md)
 
-The branch is `feature/final-project-integration` and was created from GitHub main at `e397ab4afd54bb446e55db90b3c2ebda46f295b0`. Build 4 used implementation revision `5a53f0467ada`. Subsequent commits tune the product HPA and MongoDB readiness. Inspect the local checkout with `git log --oneline origin/main..HEAD`. The temporary Jenkins job is disabled and retains its history. The established Jenkins main job retains its GitHub configuration.
+The branch is `feature/final-project-integration` and was created from GitHub main at `e397ab4afd54bb446e55db90b3c2ebda46f295b0`. Validation Build 4 used revision `5a53f0467ada`. Subsequent product HPA and MongoDB readiness changes were verified on the existing cluster and recorded with the documentation and evidence at `ad8fddbe`. The final repository revision has no end-to-end Jenkins build result. The temporary Jenkins job stays disabled and retains its history. The established main job retains its GitHub configuration. [Verification report](04-VERIFICATION-REPORT.md)
 
 ## Live demo readiness
 
@@ -23,6 +23,8 @@ The current release comes from **AdaptiveOps/CI-CD-Integration-Local Build 4**. 
 
 Run `bash infra/bin/presentation.sh start` in the repository. Open the [store](http://127.0.0.1:8081), [Jenkins](http://127.0.0.1:8080), [Grafana](http://127.0.0.1:3000) and [Prometheus](http://127.0.0.1:9090). Start with the store and dashboard, then show the [local Jenkins validation builds](http://127.0.0.1:8080/job/AdaptiveOps/job/CI-CD-Integration-Local/) and the HPA evidence.
 
+Do not reapply the legacy application Deployment manifests over the versioned Jenkins release. Their image references predate the instrumented images used in the demonstration.
+
 ## Reference documents
 
 1. [Status](00-STATUS.md), [audit](01-AUDIT.md), and [journal](02-IMPLEMENTATION-JOURNAL.md)
@@ -30,4 +32,6 @@ Run `bash infra/bin/presentation.sh start` in the repository. Open the [store](h
 3. [Presentation startup and demo](06-PRESENTATION-GUIDE.md) and [limitations](07-KNOWN-LIMITATIONS.md)
 4. [Implementation files and rationale](09-CODE-AND-TECHNICAL-EXPLANATION.md), [examiner questions](10-GRADUATION-DISCUSSION-QA.md), and [future AWS deployment](11-AWS-DEPLOYMENT-GUIDE.md)
 
-A GitHub push or merge requires Amer’s explicit approval.
+5. [Security assessment and JWT plan](12-SECURITY-ASSESSMENT.md) and [GitHub integration checklist](13-GITHUB-INTEGRATION-CHECKLIST.md)
+
+A GitHub push or merge requires Amer’s explicit approval. Resolve SCM trigger behavior before updating main.

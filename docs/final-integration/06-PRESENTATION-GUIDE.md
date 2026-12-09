@@ -2,6 +2,8 @@
 
 ## Open the platform
 
+**Do not reapply the legacy application Deployment manifests on the verified cluster.** They can replace the versioned Jenkins images and interfere with the HPA-managed application. The startup script accesses the existing release.
+
 1. Start the Ubuntu VM and sign in as the regular owner. From the repository root, check the existing Docker and Jenkins services with `systemctl is-active docker jenkins`. If either is stopped, use the normal host terminal and start only that service. Verify the existing node container with `docker ps --filter name=adaptiveops-control-plane`. If Docker is active and the existing container is stopped, `docker start adaptiveops-control-plane` starts the same node and its storage.
 2. Run `bash infra/bin/presentation.sh start`. It checks VM resources and application health, then establishes three loopback forwards. Run `bash infra/bin/presentation.sh check` to recheck. If the confined kubectl launcher fails, use an installed standalone kubectl. For this VM, the bundled executable also works with `KUBECTL=/snap/kubectl/current/kubectl bash infra/bin/presentation.sh start`.
 3. Open [Jenkins](http://127.0.0.1:8080), the [store](http://127.0.0.1:8081), [Grafana](http://127.0.0.1:3000) and [Prometheus](http://127.0.0.1:9090). Jenkins uses the existing user login. Grafana uses user `admin` and the owner-controlled cluster Secret `monitoring/grafana-admin`, key `password`. Retrieve it in a private terminal or password manager away from the projector and screen recording. Do not put the credential in screenshots, shell command arguments, or the repo.
