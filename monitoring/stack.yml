@@ -83,10 +83,14 @@ spec:
         app: grafana
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 472
       containers:
         - name: grafana
           image: grafana/grafana:13.4.0
           env:
+            - name: GF_DATABASE_PATH
+              value: /var/lib/grafana-db/grafana.db
             - name: GF_SECURITY_ADMIN_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -117,6 +121,10 @@ spec:
             requests: {cpu: 50m, memory: 128Mi}
             limits: {cpu: "1", memory: 384Mi}
           volumeMounts:
+            # Dashboards and datasource are provisioned from Git. SQLite startup
+            # performs many small writes that are slow on the VM's virtual disk.
+            - name: database
+              mountPath: /var/lib/grafana-db
             - name: datasource
               mountPath: /etc/grafana/provisioning/datasources
               readOnly: true
@@ -127,6 +135,10 @@ spec:
               mountPath: /etc/grafana/adaptiveops
               readOnly: true
       volumes:
+        - name: database
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
         - name: datasource
           configMap:
             name: grafana-datasources
