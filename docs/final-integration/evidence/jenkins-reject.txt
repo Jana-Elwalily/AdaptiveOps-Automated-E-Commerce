@@ -1,4 +1,4 @@
-5	FAILURE	362054	
+5	FAILURE	362054
 Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
 [2026-12-09T03:48:38.945Z] Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
 [2026-12-09T03:48:48.302Z] + identity=system:serviceaccount:default:adaptiveops-jenkins

@@ -9,3 +9,21 @@ product-service-5467544ff8-kdvzc   1/1     Running            0               6h
 Recorded MongoDB EndpointSlice observations: 10:26:57 UTC false, 10:27:02 to 10:27:28 true, 10:27:33 to 10:27:43 false.
 The crashing product pod reported ECONNREFUSED on the MongoDB Service.
 MongoDB StatefulSet change passed server-side dry run. Compressed logical backup passed gzip validation.
+{
+  "probe": {
+    "exec": {
+      "command": [
+        "mongosh",
+        "--quiet",
+        "--eval",
+        "db.adminCommand('ping').ok"
+      ]
+    },
+    "failureThreshold": 3,
+    "initialDelaySeconds": 5,
+    "periodSeconds": 20,
+    "successThreshold": 1,
+    "timeoutSeconds": 20
+  },
+  "claim_template": "mongodb-data"
+}

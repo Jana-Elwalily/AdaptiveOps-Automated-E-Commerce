@@ -4,10 +4,10 @@ AWS 5.100.0 and random 3.9.1 pinned provider schemas validated successfully. No 
 
 playbook: site.yml
 PLAY RECAP *********************************************************************
-localhost                  : ok=4    changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+localhost                  : ok=4    changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0
 
 PLAY RECAP *********************************************************************
-localhost                  : ok=4    changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+localhost                  : ok=4    changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0
 
 test_baseline_excludes_other_pods_and_uses_fresh_release_selector (ci.test_check_metrics.MetricsObservationTest.test_baseline_excludes_other_pods_and_uses_fresh_release_selector) ... ok
 test_counter_reset_rejects_window (ci.test_check_metrics.MetricsObservationTest.test_counter_reset_rejects_window) ... ok

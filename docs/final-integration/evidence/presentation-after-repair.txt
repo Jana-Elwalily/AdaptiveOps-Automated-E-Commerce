@@ -27,18 +27,18 @@ horizontalpodautoscaler.autoscaling/frontend-hpa          Deployment/frontend   
 horizontalpodautoscaler.autoscaling/order-service-hpa     Deployment/order-service     cpu: 4%/70%   2         5         2          141m
 horizontalpodautoscaler.autoscaling/product-service-hpa   Deployment/product-service   cpu: 4%/30%   2         3         2          141m
 horizontalpodautoscaler.autoscaling/user-service-hpa      Deployment/user-service      cpu: 4%/70%   2         5         2          141m
-NAME                               CPU(cores)   MEMORY(bytes)   
-cart-service-7b54bcc97c-77vwv      3m           35Mi            
-cart-service-7b54bcc97c-7nvc2      3m           34Mi            
-frontend-58967f88c5-kmmwg          1m           11Mi            
-frontend-58967f88c5-n8pbl          1m           14Mi            
-mongodb-0                          408m         215Mi           
-order-service-864995d464-5dtgx     3m           35Mi            
-order-service-864995d464-gqpjs     4m           35Mi            
-product-service-5847758764-6vsvh   4m           32Mi            
-product-service-5847758764-klclj   3m           37Mi            
-user-service-7cccbc8bfc-ghg8c      4m           33Mi            
-user-service-7cccbc8bfc-q49bk      4m           33Mi            
+NAME                               CPU(cores)   MEMORY(bytes)
+cart-service-7b54bcc97c-77vwv      3m           35Mi
+cart-service-7b54bcc97c-7nvc2      3m           34Mi
+frontend-58967f88c5-kmmwg          1m           11Mi
+frontend-58967f88c5-n8pbl          1m           14Mi
+mongodb-0                          408m         215Mi
+order-service-864995d464-5dtgx     3m           35Mi
+order-service-864995d464-gqpjs     4m           35Mi
+product-service-5847758764-6vsvh   4m           32Mi
+product-service-5847758764-klclj   3m           37Mi
+user-service-7cccbc8bfc-ghg8c      4m           33Mi
+user-service-7cccbc8bfc-q49bk      4m           33Mi
 NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
 grafana              1/1     1            1           141m
 kube-state-metrics   1/1     1            1           141m

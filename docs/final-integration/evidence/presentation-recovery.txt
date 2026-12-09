@@ -28,18 +28,18 @@ horizontalpodautoscaler.autoscaling/frontend-hpa          Deployment/frontend   
 horizontalpodautoscaler.autoscaling/order-service-hpa     Deployment/order-service     cpu: 26%/70%   2         5         2          9h
 horizontalpodautoscaler.autoscaling/product-service-hpa   Deployment/product-service   cpu: 21%/45%   2         3         3          9h
 horizontalpodautoscaler.autoscaling/user-service-hpa      Deployment/user-service      cpu: 23%/70%   2         5         2          9h
-NAME                               CPU(cores)   MEMORY(bytes)   
-cart-service-645fc4fd8c-49fxc      23m          43Mi            
-cart-service-645fc4fd8c-svxcs      22m          43Mi            
-frontend-799d64cb89-jn9qj          1m           10Mi            
-frontend-799d64cb89-wsnwx          1m           10Mi            
-mongodb-0                          393m         347Mi           
-order-service-7bfdb9d698-cx5m6     29m          47Mi            
-order-service-7bfdb9d698-pgxnl     24m          44Mi            
-product-service-5467544ff8-hdqc4   21m          40Mi            
-product-service-5467544ff8-kdvzc   22m          40Mi            
-user-service-54df9f7b95-dtdvf      23m          43Mi            
-user-service-54df9f7b95-qjgs7      24m          41Mi            
+NAME                               CPU(cores)   MEMORY(bytes)
+cart-service-645fc4fd8c-49fxc      23m          43Mi
+cart-service-645fc4fd8c-svxcs      22m          43Mi
+frontend-799d64cb89-jn9qj          1m           10Mi
+frontend-799d64cb89-wsnwx          1m           10Mi
+mongodb-0                          393m         347Mi
+order-service-7bfdb9d698-cx5m6     29m          47Mi
+order-service-7bfdb9d698-pgxnl     24m          44Mi
+product-service-5467544ff8-hdqc4   21m          40Mi
+product-service-5467544ff8-kdvzc   22m          40Mi
+user-service-54df9f7b95-dtdvf      23m          43Mi
+user-service-54df9f7b95-qjgs7      24m          41Mi
 NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
 grafana              1/1     1            1           9h
 kube-state-metrics   1/1     1            1           9h
