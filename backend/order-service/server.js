@@ -27,23 +27,23 @@ const httpRequestDuration = new client.Histogram({
   registers: [register],
 });
 
-app.use(cors());
-app.use(express.json());
-
 app.use((req, res, next) => {
   if (req.path === '/metrics' || req.path === '/health') return next();
-  const end = httpRequestDuration.startTimer({ service: 'order-service', route: req.path });
+  const end = httpRequestDuration.startTimer({ service: 'order-service' });
   res.on('finish', () => {
-    httpRequestsTotal.inc({
-      service: 'order-service',
-      method: req.method,
-      route: req.path,
-      status: res.statusCode,
-    });
-    end({ status: res.statusCode });
+    const pattern = req.route?.path;
+    const route = typeof pattern === 'string'
+      ? (req.baseUrl + pattern).replace(/\/$/, '') || '/'
+      : 'unmatched';
+    const status = res.statusCode;
+    httpRequestsTotal.inc({ service: 'order-service', method: req.method, route, status });
+    end({ route, status });
   });
   next();
 });
+
+app.use(cors());
+app.use(express.json());
 
 mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ecommerce_orders', {
   useNewUrlParser: true,
@@ -54,6 +54,9 @@ app.use('/api/orders', require('./routes/orders'));
 app.use('/api/payments', require('./routes/payments'));
 
 app.get('/health', (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ status: 'Database unavailable' });
+  }
   res.json({ service: 'Order Service', status: 'OK', port: PORT });
 });
 

@@ -1,0 +1,11 @@
+service:
+  type: ClusterIP
+ingressRoute:
+  dashboard:
+    enabled: false
+providers:
+  kubernetesGateway:
+    enabled: false
+metrics:
+  prometheus:
+    entryPoint: metrics

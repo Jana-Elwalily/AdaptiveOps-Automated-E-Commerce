@@ -1,6 +1,8 @@
 # AdaptiveOps – Kubernetes Deployment Guide 
 
-Welcome to the Kubernetes deployment guide for **AdaptiveOps**!
+For the existing graduation VM follow the [presentation guide](../docs/final-integration/06-PRESENTATION-GUIDE.md).
+Use the [infrastructure guide](../infra/README.md) to initialize a fresh host.
+The manual commands below explain individual Kubernetes pieces.
 
 This guide walks you through deploying our e-commerce microservices application on a local Kubernetes cluster using **kind**, managing Traefik with **Helm**, and exposing the application through **Traefik IngressRoute**.
 
@@ -136,16 +138,14 @@ helm repo update
 ```
 
 
-### Step 2: Install Traefik (disable gateway)
+### Step 2: Install Traefik for a fresh cluster
+
+Run from the repository root. The fresh chart configuration uses a private ClusterIP Service.
 
 ```bash
-helm install traefik traefik/traefik \
-  --namespace traefik --create-namespace \
-  --set ingressRoute.dashboard.enabled=true \
-  --set ingressRoute.dashboard.matchRule='Host(`dashboard.localhost`)' \
-  --set ingressRoute.dashboard.entryPoints={web} \
-  --set providers.kubernetesGateway.enabled=false \
-  --set gateway.listeners.web.namespacePolicy.from=All
+helm upgrade --install traefik traefik/traefik --version 43.0.0 \
+  --namespace traefik --create-namespace -f k8s/ingress/traefik-values.yml --wait
+kubectl -n traefik patch deployment traefik --patch-file k8s/ingress/traefik-startup-patch.yml
 ```
 
 ### Step 3: Verify Traefik
@@ -219,16 +219,7 @@ Our application contains:
 4. Order Service
 5. Frontend
 
-Apply the application manifests:
-
-```bash
-kubectl apply -f <application-manifests-directory>/
-```
-
-to apply all:
-```bash
-kubectl apply -f .
-```
+The fresh bootstrap builds and loads images from the current checkout, then creates each Deployment with its versioned image. Run `bash infra/bin/prepare-kind.sh platform` on the intended fresh host. On the existing demo cluster use Jenkins for application rollouts so the HPA can retain control of replica counts.
 
 Check the Deployments:
 
@@ -289,8 +280,8 @@ Our Product Service HPA configuration:
 | Setting | Value |
 |---|---:|
 | Minimum replicas | 2 |
-| Maximum replicas | 5 |
-| CPU target | 70% |
+| Maximum replicas | 3 |
+| CPU target | 30% |
 
 Check the HPA:
 
@@ -332,7 +323,7 @@ Our routing configuration sends incoming requests directly to the application Se
 Apply the IngressRoute manifest:
 
 ```bash
-kubectl apply -f k8s/ingress/adaptiveops-ingress.yml
+kubectl -n default apply -f k8s/ingress/adaptiveops-ingress.yml
 ```
 
 Check the resource:
@@ -344,7 +335,7 @@ kubectl get ingressroutes
 Inspect it:
 
 ```bash
-kubectl describe ingressroute adaptiveops-ingressroute
+kubectl describe ingressroute adaptiveops-ingressroute-traefik
 ```
 
 Traefik now has routing rules for the frontend and backend microservices.
@@ -358,7 +349,7 @@ For a local test, we can temporarily forward traffic to Traefik.
 Run:
 
 ```bash
-kubectl port-forward svc/traefik -n traefik 8080:80
+kubectl port-forward svc/traefik -n traefik --address 127.0.0.1 8081:80
 ```
 
 Keep this terminal running.
@@ -366,7 +357,7 @@ Keep this terminal running.
 Open your browser:
 
 ```text
-http://localhost:8080
+http://127.0.0.1:8081
 ```
 
 You should see the AdaptiveOps frontend.
@@ -374,7 +365,7 @@ You should see the AdaptiveOps frontend.
 You can also test the API routes using your browser or curl, for example:
 
 ```bash
-curl http://localhost:8080/api/products
+curl http://127.0.0.1:8081/api/products
 ```
 
 The response depends on the API endpoint and available application data.

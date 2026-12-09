@@ -4,3 +4,7 @@
 terraform.tfvars
 crash.log
 *.tfplan
+*.auto.tfvars
+*.auto.tfvars.json
+terraform.tfvars.json
+.terraform.tfstate.lock.info

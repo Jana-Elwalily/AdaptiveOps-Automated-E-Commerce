@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - stack.yml
+  - rbac.yml
+  - kube-state-metrics.yml
+
+configMapGenerator:
+  - name: prometheus-config
+    namespace: monitoring
+    files:
+      - prometheus.yml
+      - alerts.yml
+  - name: grafana-datasources
+    namespace: monitoring
+    files:
+      - datasource.yml
+  - name: grafana-dashboard-provider
+    namespace: monitoring
+    files:
+      - dashboards.yml
+  - name: grafana-dashboards
+    namespace: monitoring
+    files:
+      - adaptiveops-dashboard.json

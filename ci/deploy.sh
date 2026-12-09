@@ -8,10 +8,11 @@ SERVICES=(user-service product-service cart-service order-service frontend)
 
 CONTEXT="kind-adaptiveops"
 NAMESPACE="default"
+KUBECTL="${KUBECTL:-kubectl}"
 BASE_URL="http://127.0.0.1:18081"
-PROMETHEUS_URL="http://127.0.0.1:19090/api/v1/query"
+PROM_BASE_URL="http://127.0.0.1:19090"
 
-STATE_DIR="release-state"
+STATE_DIR="${RELEASE_STATE_DIR:-release-state}"
 SNAPSHOT="$STATE_DIR/previous-images.tsv"
 
 PF_PID=""
@@ -19,10 +20,12 @@ PROM_PF_PID=""
 DEPLOY_STARTED=0
 
 mkdir -p "$STATE_DIR"
-: > "$SNAPSHOT"
+for evidence in previous-images.tsv port-forward.log prom-port-forward.log metrics.txt result.txt; do
+    : > "$STATE_DIR/$evidence"
+done
 
 kube() {
-    kubectl --context "$CONTEXT" -n "$NAMESPACE" "$@"
+    "$KUBECTL" --context "$CONTEXT" -n "$NAMESPACE" "$@"
 }
 
 container_name() {
@@ -49,7 +52,7 @@ stop_forward() {
 start_forward() {
     stop_forward
 
-    kubectl --context "$CONTEXT" \
+    "$KUBECTL" --context "$CONTEXT" \
         -n traefik port-forward \
         --address 127.0.0.1 \
         svc/traefik 18081:80 \
@@ -82,7 +85,7 @@ start_prom_forward() {
         PROM_PF_PID=""
     fi
 
-    kubectl --context "$CONTEXT" \
+    "$KUBECTL" --context "$CONTEXT" \
         -n monitoring port-forward \
         --address 127.0.0.1 \
         svc/prometheus 19090:9090 \
@@ -150,6 +153,8 @@ rollback() {
     fi
 
     if [[ "$failed" -eq 0 ]]; then
+        echo "Recovery verified by image checks, rollout readiness, and HTTP smoke tests."
+
         echo "===== AUTOMATIC ROLLBACK SUCCESSFUL ====="
         return 0
     fi
@@ -160,14 +165,21 @@ rollback() {
 
 finish() {
     local result=$?
+    local recovery=not-needed
 
     trap - EXIT
     set +e
 
     if [[ "$result" -ne 0 && "$DEPLOY_STARTED" -eq 1 ]]; then
-        rollback
+        if rollback; then
+            recovery=passed
+        else
+            recovery=failed
+        fi
     fi
 
+    printf 'release=%s exit_status=%s recovery=%s\n' "$IMAGE_TAG" "$result" "$recovery" \
+        > "$STATE_DIR/result.txt"
     stop_forward
 
     exit "$result"
@@ -202,6 +214,12 @@ echo "===== VERIFYING EXISTING APPLICATION ====="
 start_forward
 python3 -u ci/smoke_test.py "$BASE_URL"
 
+echo "===== VERIFYING PROMETHEUS BEFORE DEPLOYMENT ====="
+
+start_prom_forward
+curl --fail --silent --show-error --retry 2 --retry-delay 1 --max-time 5 \
+    "$PROM_BASE_URL/-/ready" >/dev/null
+
 echo "===== DEPLOYING NEW VERSION ====="
 
 DEPLOY_STARTED=1
@@ -231,9 +249,8 @@ python3 -u ci/smoke_test.py "$BASE_URL"
 
 echo "===== PROMETHEUS METRICS VALIDATION ====="
 
-sleep 6
-start_prom_forward
-PROMETHEUS_URL="$PROMETHEUS_URL" python3 -u ci/check_metrics.py
+PROMETHEUS_URL="$PROM_BASE_URL/api/v1/query" python3 -u ci/check_metrics.py \
+    --release "$IMAGE_TAG" --base-url "$BASE_URL" | tee "$STATE_DIR/metrics.txt"
 
 if [[ "${SIMULATE_POST_DEPLOY_FAILURE:-false}" == "true" ]]; then
     echo "DEMO: Simulating post-deployment verification failure"

@@ -1,0 +1,62 @@
+---
+- name: Check for an existing Jenkins configuration
+  ansible.builtin.stat:
+    path: /usr/lib/systemd/system/jenkins.service
+  register: jenkins_unit
+
+- name: Prepare a localhost-only Jenkins LTS service on fresh hosts
+  become: true
+  when: not jenkins_unit.stat.exists and not ansible_check_mode
+  block:
+    - name: Create the apt keyring and Jenkins systemd drop-in directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - /etc/apt/keyrings
+        - /etc/systemd/system/jenkins.service.d
+
+    - name: Add the Jenkins LTS repository key
+      ansible.builtin.get_url:
+        url: https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+        dest: /etc/apt/keyrings/adaptiveops-jenkins.asc
+        mode: "0644"
+
+    - name: Configure the scoped Jenkins repository
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/etc/apt/keyrings/adaptiveops-jenkins.asc] https://pkg.jenkins.io/debian-stable binary/"
+        filename: adaptiveops-jenkins
+        state: present
+
+    - name: Bind the fresh Jenkins service to loopback before installation
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/jenkins.service.d/adaptiveops.conf
+        mode: "0644"
+        content: |
+          [Service]
+          Environment="JENKINS_LISTEN_ADDRESS=127.0.0.1"
+
+    - name: Install Jenkins without starting a partially configured service
+      ansible.builtin.apt:
+        name: jenkins
+        state: present
+        policy_rc_d: 101
+        lock_timeout: 180
+
+- name: Prepare Jenkins execution on the explicitly provisioned host
+  become: true
+  when: not ansible_check_mode
+  block:
+    - name: Grant the dedicated Jenkins Unix account Docker access
+      ansible.builtin.user:
+        name: jenkins
+        groups: docker
+        append: true
+
+    - name: Load the service unit and start Jenkins
+      ansible.builtin.systemd_service:
+        name: jenkins
+        daemon_reload: true
+        enabled: true
+        state: started

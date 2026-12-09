@@ -1,0 +1,20 @@
+groups:
+  - name: adaptiveops
+    rules:
+      - alert: AdaptiveOpsBackendUnavailable
+        expr: |
+          (max by (component) (up{job="adaptiveops-services"}) == 0)
+          or absent(up{job="adaptiveops-services",component="user-service"})
+          or absent(up{job="adaptiveops-services",component="product-service"})
+          or absent(up{job="adaptiveops-services",component="cart-service"})
+          or absent(up{job="adaptiveops-services",component="order-service"})
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "No healthy scrape target for {{ $labels.component }}"
+      - alert: AdaptiveOpsDeploymentUnavailable
+        expr: kube_deployment_status_replicas_available{namespace="default",deployment=~"frontend|user-service|product-service|cart-service|order-service"} < kube_deployment_spec_replicas{namespace="default"}
+        for: 3m
+        labels: {severity: warning}
+        annotations:
+          summary: "Deployment {{ $labels.deployment }} has unavailable replicas"

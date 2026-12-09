@@ -1,8 +1,87 @@
 ---
-- name: Prepare AdaptiveOps hosts
+- name: Inspect or prepare AdaptiveOps hosts
   hosts: k8s_hosts
-  become: true
-  roles:
-    - common
-    - docker
-    - k8s_tools
+  gather_facts: true
+  become: false
+
+  pre_tasks:
+    - name: Confirm the requested execution mode and supported host
+      ansible.builtin.assert:
+        that:
+          - adaptiveops_mode in ['audit', 'cluster', 'bootstrap', 'dependencies']
+          - ansible_facts.distribution == 'Ubuntu'
+          - adaptiveops_mode == 'audit' or ansible_facts.distribution_version == '24.04'
+          - adaptiveops_mode == 'audit' or ansible_facts.architecture == 'x86_64'
+          - adaptiveops_mode == 'audit' or (ansible_connection | default('ssh')) != 'local'
+        fail_msg: >-
+          Use audit for the existing local VM. Fresh provisioning requires an SSH inventory and Ubuntu 24.04 amd64.
+
+  tasks:
+    - name: Inspect the existing VM without changing it
+      when: adaptiveops_mode == 'audit'
+      block:
+        - name: Verify installed clients and access to the existing cluster
+          ansible.builtin.command:
+            argv: "{{ item }}"
+          loop:
+            - [docker, info, --format, '{% raw %}{{.ServerVersion}}{% endraw %}']
+            - [docker, compose, version]
+            - [python3, -c, "import requests; print(requests.__version__)"]
+            - [kind, get, clusters]
+            - [helm, version, --short]
+            - ["{{ adaptiveops_kubectl }}", --context, "kind-{{ adaptiveops_cluster }}", get, nodes]
+            - ["{{ adaptiveops_kubectl }}", --context, "kind-{{ adaptiveops_cluster }}", -n, default, get, "deployments,statefulsets,pvc,hpa"]
+          register: audit
+          changed_when: false
+          check_mode: false
+
+        - name: Display verified versions and resources
+          ansible.builtin.debug:
+            msg: "{{ audit.results | map(attribute='stdout_lines') | list }}"
+
+    - name: Prepare a fresh host from the SSH inventory
+      when: adaptiveops_mode != 'audit'
+      block:
+        - name: Install base packages
+          ansible.builtin.include_role:
+            name: common
+
+        - name: Prepare Docker and Compose
+          ansible.builtin.include_role:
+            name: docker
+
+        - name: Install pinned Kubernetes clients
+          ansible.builtin.include_role:
+            name: k8s_tools
+
+        - name: Prepare Jenkins when requested
+          ansible.builtin.include_role:
+            name: jenkins
+          when: adaptiveops_install_jenkins | bool
+
+        - name: Run cluster or platform bootstrap
+          when: adaptiveops_mode in ['cluster', 'bootstrap'] and not ansible_check_mode
+          block:
+            - name: Fetch the requested project revision on first use
+              ansible.builtin.git:
+                repo: "{{ adaptiveops_repo }}"
+                dest: "{{ adaptiveops_repo_dest }}"
+                version: "{{ adaptiveops_repo_ref }}"
+                update: false
+                force: false
+
+            - name: Create or verify kind and prepare the requested resources
+              ansible.builtin.command:
+                argv:
+                  - bash
+                  - "{{ adaptiveops_repo_dest }}/infra/bin/prepare-kind.sh"
+                  - "{{ 'platform' if adaptiveops_mode == 'bootstrap' else 'cluster' }}"
+              environment:
+                KUBECTL: /usr/local/bin/kubectl
+              register: bootstrap
+              changed_when: >-
+                '[changed]' in bootstrap.stdout or ' created' in bootstrap.stdout or ' configured' in bootstrap.stdout
+
+            - name: Show bootstrap readiness
+              ansible.builtin.debug:
+                var: bootstrap.stdout_lines

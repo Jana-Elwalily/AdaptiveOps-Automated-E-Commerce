@@ -1,0 +1,7 @@
+all:
+  children:
+    k8s_hosts:
+      hosts:
+        localhost:
+          ansible_connection: local
+          adaptiveops_mode: audit

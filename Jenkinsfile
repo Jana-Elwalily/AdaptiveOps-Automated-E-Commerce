@@ -8,7 +8,16 @@ pipeline {
         timeout(time: 40, unit: 'MINUTES')
     }
 
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     parameters {
+        booleanParam(
+            name: 'SIMULATE_CANDIDATE_FAILURE',
+            defaultValue: false,
+            description: 'Stop the isolated product container to demonstrate candidate rejection'
+        )
         booleanParam(
             name: 'SIMULATE_POST_DEPLOY_FAILURE',
             defaultValue: false,
@@ -37,6 +46,7 @@ pipeline {
                     test -f seed.sh
                     test -f smokeTest/smokeTest.py
                     test -f ci/deploy.sh
+                    test -f ci/check_metrics.py
                     test -f k8s/mongodb.yml
                     test -f k8s/ci/jenkins-rbac.yml
                     test -f backend/user-service/Dockerfile
@@ -46,7 +56,10 @@ pipeline {
                     test -f frontend/Dockerfile
 
                     docker compose config --quiet
+                    bash -n ci/build-images.sh
+                    bash -n ci/test-candidate.sh
                     bash -n ci/deploy.sh
+                    PYTHONPATH=ci python3 -m unittest discover -s ci -p test_check_metrics.py
                     bash -n seed.sh
                     command -v curl
                     command -v jq
@@ -55,7 +68,9 @@ pipeline {
                     python3 --version
                     kind version
 
-                    kubectl --context kind-adaptiveops auth whoami
+                    identity=$(kubectl --context kind-adaptiveops auth whoami -o json \
+                        | jq -er '.status.userInfo.username')
+                    test "$identity" = system:serviceaccount:default:adaptiveops-jenkins
 
                     echo "Configuration validation passed"
                 '''
@@ -81,30 +96,7 @@ pipeline {
 
         stage('Build Docker Images') {
             steps {
-                sh '''
-                    set -eu
-
-                    echo "===== BUILDING BACKEND IMAGES ====="
-
-                    for service in user-service product-service cart-service order-service
-                    do
-                        docker build \
-                            -t "adaptiveops/$service:$IMAGE_TAG" \
-                            "backend/$service"
-                    done
-
-                    echo "===== BUILDING FRONTEND IMAGE ====="
-
-                    docker build \
-                        --build-arg REACT_APP_USER_SERVICE_URL=/ \
-                        --build-arg REACT_APP_PRODUCT_SERVICE_URL=/ \
-                        --build-arg REACT_APP_CART_SERVICE_URL=/ \
-                        --build-arg REACT_APP_ORDER_SERVICE_URL=/ \
-                        -t "adaptiveops/frontend:$IMAGE_TAG" \
-                        frontend
-
-                    echo "All application images built successfully"
-                '''
+                sh 'bash ci/build-images.sh'
             }
         }
 
@@ -127,56 +119,8 @@ pipeline {
 
         stage('Test Candidate Images') {
             steps {
-                sh '''
-                    set -eu
-
-                    compose() {
-                        docker compose \
-                            -p "$CI_PROJECT" \
-                            -f docker-compose.yml \
-                            -f docker-compose.ci.yml \
-                            "$@"
-                    }
-
-                    compose config --quiet
-                    compose up -d --no-build
-
-                    echo "===== RUNNING PYTHON SMOKE TESTS ====="
-
-                    python3 -u ci/smoke_test.py \
-                        http://127.0.0.1:18082 \
-                        --ci-health
-
-                    echo "Candidate images passed smoke testing"
-
-                    echo "===== SEEDING ISOLATED TEST DATABASE ====="
-                    ADAPTIVEOPS_SEED_URL=http://127.0.0.1:18082/api bash seed.sh
-
-                    echo "===== RUNNING FUNCTIONAL E-COMMERCE TESTS ====="
-                    ADAPTIVEOPS_TEST_URL=http://127.0.0.1:18082 python3 -u smokeTest/smokeTest.py
-
-                    echo "Candidate images passed functional testing"
-                '''
-            }
-
-            post {
-                always {
-                    sh '''
-                        set -eu
-
-                        compose() {
-                            docker compose \
-                                -p "$CI_PROJECT" \
-                                -f docker-compose.yml \
-                                -f docker-compose.ci.yml \
-                                "$@"
-                        }
-
-                        compose ps -a || true
-                        compose down --volumes
-
-                        echo "CI environment removed successfully"
-                    '''
+                withEnv(["SIMULATE_CANDIDATE_FAILURE=${params.SIMULATE_CANDIDATE_FAILURE == true}"]) {
+                    sh 'bash ci/test-candidate.sh'
                 }
             }
         }

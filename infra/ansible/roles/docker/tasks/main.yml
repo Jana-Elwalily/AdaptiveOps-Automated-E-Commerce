@@ -1,24 +1,51 @@
 ---
-- name: Check if Docker is already installed
-  ansible.builtin.command: which docker
-  register: docker_check
+- name: Detect Docker client and Compose plugin
+  ansible.builtin.command:
+    argv: [docker, compose, version]
+  register: compose_installed
+  changed_when: false
+  failed_when: compose_installed.rc not in [0, 1, 2, 127] and not ('No such file' in (compose_installed.msg | default('')))
+  check_mode: false
+
+- name: Detect the Docker client
+  ansible.builtin.command:
+    argv: [docker, version, --help]
+  register: docker_installed
   changed_when: false
   failed_when: false
+  check_mode: false
 
-- name: Install Docker from Ubuntu repos (only if not installed)
+- name: Install Ubuntu Docker packages on a fresh host
+  become: true
   ansible.builtin.apt:
     name: [docker.io, docker-compose-v2]
     state: present
-  when: docker_check.rc != 0
+    lock_timeout: 180
+  when: docker_installed.rc != 0
 
-- name: Make sure Docker is running and enabled
-  ansible.builtin.service:
-    name: docker
-    state: started
-    enabled: true
+- name: Require compatible Compose on a host with an existing Docker distribution
+  ansible.builtin.assert:
+    that: compose_installed.rc == 0
+    fail_msg: Install Compose v2 using the same package source as the existing Docker Engine.
+  when: docker_installed.rc == 0
 
-- name: Add the user to the docker group (no sudo needed for docker)
-  ansible.builtin.user:
-    name: "{{ ansible_user }}"
-    groups: docker
-    append: true
+- name: Start Docker and prepare access for the SSH bootstrap user
+  become: true
+  when: not ansible_check_mode
+  block:
+    - name: Enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Grant Docker group access to the provisioning account
+      ansible.builtin.user:
+        name: "{{ ansible_facts.user_id }}"
+        groups: docker
+        append: true
+      register: docker_group
+
+    - name: Refresh the remote login after a group change
+      ansible.builtin.meta: reset_connection
+      when: docker_group.changed

@@ -1,6 +1,11 @@
-
-kubectl_version: "v1.31.4"
-kind_version: "v0.24.0"
-helm_version: "v3.16.3"
-repo_url: "https://github.com/Jana-Elwalily/AdaptiveOps-Automated-E-Commerce.git"
-repo_dest: "/home/{{ ansible_user }}/AdaptiveOps-Automated-E-Commerce"
+---
+adaptiveops_mode: audit
+adaptiveops_install_jenkins: false
+adaptiveops_kubectl: kubectl
+adaptiveops_cluster: adaptiveops
+adaptiveops_repo: https://github.com/Jana-Elwalily/AdaptiveOps-Automated-E-Commerce.git
+adaptiveops_repo_ref: main
+adaptiveops_repo_dest: "{{ ansible_facts.user_dir }}/AdaptiveOps-Automated-E-Commerce"
+kubectl_version: v1.34.0
+kind_version: v0.30.0
+helm_version: v3.22.1
