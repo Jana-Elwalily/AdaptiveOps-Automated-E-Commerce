@@ -10,9 +10,6 @@ COPY package*.json ./
 RUN npm install
 
 COPY . .
-
-ENV DISABLE_ESLINT_PLUGIN=true
-
 # Configurable API addresses at build time
 ARG REACT_APP_USER_SERVICE_URL
 ARG REACT_APP_PRODUCT_SERVICE_URL
