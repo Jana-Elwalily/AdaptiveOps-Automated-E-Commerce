@@ -1,0 +1,29 @@
+2026-12-09 11:47:24 UTC
+{
+  "name": "product-service-5467544ff8-h2hff",
+  "node": "adaptiveops-control-plane",
+  "owner": "ReplicaSet",
+  "current": [
+    {
+      "image": "docker.io/adaptiveops/product-service:build-3-0ce47d95278c",
+      "ready": true,
+      "restartCount": 27,
+      "lastExit": 1,
+      "lastReason": "Error",
+      "lastTime": "2026-12-09T11:40:02Z"
+    }
+  ]
+}
+MongooseServerSelectionError: connect ECONNREFUSED 10.96.254.190:27017
+        error: MongoNetworkError: connect ECONNREFUSED 10.96.254.190:27017
+          cause: Error: connect ECONNREFUSED 10.96.254.190:27017
+            code: 'ECONNREFUSED',
+LAST SEEN   TYPE      REASON      OBJECT                                 MESSAGE
+42m         Warning   Unhealthy   pod/product-service-5467544ff8-h2hff   Readiness probe failed: HTTP probe failed with statuscode: 503
+7m24s       Warning   BackOff     pod/product-service-5467544ff8-h2hff   Back-off restarting failed container product-service in pod product-service-5467544ff8-h2hff_default(21b06d39-1811-4c15-b70e-0177318d4bc3)
+2m24s       Normal    Pulled      pod/product-service-5467544ff8-h2hff   Container image "adaptiveops/product-service:build-4-5a53f0467ada" already present on machine
+2m23s       Normal    Created     pod/product-service-5467544ff8-h2hff   Created container: product-service
+10.96.254.190
+Deployment specifications use build-4-5a53f0467ada. CRI may report the first locally loaded tag for the same image.
+build-3-0ce47d95278c	sha256:c0d8b6f12c8b9cb83f60d281efee6a94bd91234a3fde99aebe39072adbdc7bca
+build-4-5a53f0467ada	sha256:c0d8b6f12c8b9cb83f60d281efee6a94bd91234a3fde99aebe39072adbdc7bca

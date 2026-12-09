@@ -1,0 +1,18 @@
+Grafana 13.4.0; database=ok; Prometheus datasource=OK
+AdaptiveOps Overview; panels=16
+Backend requests per second	1 series at the recorded traffic time
+Backend 5xx rate	0 series at the recorded traffic time
+Backend p95 response time	1 series at the recorded traffic time
+Backend availability by pod	9 series at the recorded traffic time
+Traefik responses per second	6 series at the recorded traffic time
+Traefik p95 response time	5 series at the recorded traffic time
+Available application replicas	5 series at the recorded traffic time
+Desired replicas from HPA	5 series at the recorded traffic time
+Running application pods	12 series at the recorded traffic time
+Application container restarts	12 series at the recorded traffic time
+Pod CPU	12 series at the recorded traffic time
+Pod memory	13 series at the recorded traffic time
+Node CPU used	1 series at the recorded traffic time
+Node memory working set	1 series at the recorded traffic time
+Node file system utilization	7 series at the recorded traffic time
+Node network received	1 series at the recorded traffic time

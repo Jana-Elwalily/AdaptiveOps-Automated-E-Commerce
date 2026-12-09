@@ -1,0 +1,33 @@
+Target: loopback Traefik catalog GET, limit 30, max six workers, 45% pilot then 60% final CPU target.
+target_rps=5 elapsed_seconds=60.1 responses={'200': 299} reason=duration complete
+p95_ms=759.8
+utc	current	desired	cpu_percent	ready	HTTP
+12:02:03	2	2	23	2	200
+12:02:08	2	2	23	2	200
+12:02:18	2	2	28	2	200
+12:02:29	2	2	28	2	200
+12:02:39	2	3	201	2	200
+12:02:50	3	3	211	3	200
+12:03:00	3	3	170	3	200
+12:03:11	3	3	170	3	200
+12:03:22	3	3	125	3	200
+12:03:32	3	3	86	3	200
+12:03:42	3	3	86	3	200
+12:03:53	3	3	25	3	200
+12:04:03	3	3	29	3	200
+12:04:13	3	3	29	3	200
+12:04:24	3	3	24	3	200
+12:04:34	3	2	27	2	200
+12:04:45	3	2	27	2	200
+12:04:55	2	2	22	2	200
+Per-pod request counters before traffic (instant Prometheus samples can include a recently terminated pod)
+product-service-5467544ff8-kdvzc	228
+product-service-5467544ff8-hdqc4	229
+product-service-5467544ff8-96nxk	17
+Per-pod request counters after traffic
+product-service-5467544ff8-kdvzc	363
+product-service-5467544ff8-hdqc4	363
+product-service-5467544ff8-6mh4k	32
+Observed increment: product-service-5467544ff8-kdvzc +135
+Observed increment: product-service-5467544ff8-hdqc4 +134
+Observed increment: product-service-5467544ff8-6mh4k +32

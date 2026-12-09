@@ -9,7 +9,7 @@ Statuses describe the evidence collected on the Ubuntu VM during integration unl
 | Terraform formatting, init, validation | PASS | Ran `fmt -check -recursive`, `init -backend=false -lockfile=readonly`, and `validate` in an isolated copy with AWS 5.100.0 and random 3.9.1. [Static evidence](evidence/static-validation.txt) |
 | Earlier AWS lifecycle | PASS | Original T10 evidence records initial plan, create, remote Ansible run and destroy for the original infrastructure sizing. [Team evidence](../../infra/terraform/evidence/) |
 | Repaired live AWS plan and provisioning | BLOCKED | Requires approved AWS authentication, VPC/subnet and explicit authorization. No cloud resources were created or changed during integration. |
-| Ansible configuration, syntax and inventory | PASS | Playbook syntax, inventory graph, check mode and normal read-only audit all passed. The latter two returned zero changes. [Static evidence](evidence/static-validation.txt) |
+| Ansible configuration, syntax and inventory | PASS | Playbook syntax, inventory graph, check mode and normal read-only audit all passed. The latter two returned zero changes. [Static evidence](evidence/static-validation.txt) · [final rerun](evidence/final-static-validation.txt) |
 | Local dependency access | PASS | Docker, Compose, kind, Helm, kubectl and Python requests ran through the local audit. The confined snap launcher failed in the Codex process. The executable reached the API. |
 | Existing kind bootstrap and idempotence | PASS | Ran cluster mode twice against the existing node. Both returned Ready and kept its original UID. [Bootstrap evidence](evidence/local-bootstrap-rbac.txt) |
 | Fresh Ubuntu dependency installation and full kind creation | NOT TESTED | Static syntax and client render checked. Requires the approved fresh-host scenario. No second cluster was created on the constrained presentation VM. |
@@ -19,17 +19,22 @@ Statuses describe the evidence collected on the Ubuntu VM during integration unl
 
 | Capability | Status | Test and observation |
 |---|---|---|
-| kind node and workloads | PASS | Kubernetes 1.34 was Ready with ten available application replicas at baseline. The backed-up configuration and node are from the original environment. [Initial state](evidence/initial-cluster.txt) |
+| kind node and workloads | PASS | Kubernetes 1.34 was Ready with ten available application replicas after the final HPA trial. Verified the live image digest for both running pods per service against the Build 4 reference inside kind. [Initial state](evidence/initial-cluster.txt) · [final state](evidence/final-platform.txt) |
 | MongoDB and persistent claim | PASS | StatefulSet ready and original claim bound. Product and category reads use its stored data. The same PVC was present after the VM restart and the storefront still served its catalog. |
-| Current MongoDB readiness | FAIL | The five-second probe times out and intermittently removes its only Service endpoint. MongoDB data was backed up privately and the updated 20-second probe passed Kubernetes server dry-run. The single-pod rollout awaits approval. [Incident evidence](evidence/mongodb-probe-incident.txt) |
+| MongoDB readiness and persistence after rollout | PASS | The approved rollout changed only the timeout and period, both to 20 seconds. The StatefulSet UID, image ID, PVC and PV UIDs matched. The backup restored 43 documents with matching collection counts and fingerprints, and those fingerprints stayed identical after the live rollout. The endpoint stayed Ready during the 60-second observation. [Restore rehearsal](evidence/mongodb-backup-rehearsal.txt) · [rollout](evidence/mongodb-controlled-rollout.txt) · [timeline](evidence/mongodb-rollout-timeline.txt) |
+| Application recovery and re-verification | PASS | All five workloads returned to 2/2 Ready at Build 4. The live store passed three read-only checks and returned one Anker result. A separate Compose database passed seven smoke and thirteen functional checks including payment simulation. Its resources were removed. [Post-MongoDB checks](evidence/application-after-mongodb.txt) |
 | Traefik recovery and routing manifests | PASS | The startup probe repair allowed a successful Traefik rollout. The storefront, products, categories and Anker search returned HTTP 200. Protected routes returned 401 without credentials. [HTTP evidence](evidence/http-and-grafana.txt) |
-| Metrics Server and all five HPA targets | PASS | Aggregated API available, `kubectl top` provided pod CPU and memory, and all HPAs reported live CPU utilization. |
-| Traffic distribution across pods | PASS | Metrics collected during the Build 4 gate measured traffic reaching two distinct product pods. [Per-pod metrics](evidence/prometheus-after-deployment.txt) |
-| HPA automatic scale-up | PASS | Product HPA emitted `SuccessfulRescale` to three replicas after CPU exceeded target. [Controller events](evidence/hpa-controller-events.txt) |
-| HPA automatic scale-down | PASS | Product HPA emitted `SuccessfulRescale` back to two after utilization fell below target. [Controller events](evidence/hpa-controller-events.txt) |
-| Controlled HPA traffic on the final configuration | BLOCKED | The current three-replica Deployment has two Ready pods and a crashing third pod, so a stable two-pod baseline is unavailable. The recorded controller events still confirm earlier automatic scale-up and scale-down. [Incident evidence](evidence/mongodb-probe-incident.txt) |
+| Metrics Server and all five HPA targets | PASS | Aggregated API available, `kubectl top` provided pod CPU and memory, and all HPAs reported live CPU utilization. [Final state](evidence/final-platform.txt) |
+| Traffic distribution across pods | PASS | The Build 4 gate observed traffic on two product pods. The final controlled test independently measured counter increases on both original pods and the third Ready replica. [Per-pod counts](evidence/hpa-final-5rps.txt) |
+| HPA automatic scale-up | PASS | In the final trial, the controller requested three replicas at 12:02:28 UTC. Three pods were observed Ready by 12:02:50. [Controller events](evidence/hpa-final-controller-events.txt) |
+| HPA automatic scale-down | PASS | After the traffic generator stopped, the controller requested two replicas at 12:04:29 UTC. The last observation at 12:04:55 showed two current, desired and Ready replicas. [Controller events](evidence/hpa-final-controller-events.txt) |
+| Controlled HPA traffic on the final configuration | PASS | 5 requests/s for 60.1 seconds through loopback Traefik, GET catalog with limit 30, up to six workers. The 60% target started at 23% utilization, peaked at 211% of the 100m CPU request, and ended at 22%. 299 HTTP 200 responses, zero timeouts and 759.8 ms p95. Per-pod counters increased by 135, 134 and 32. All availability samples were HTTP 200. [Final trial](evidence/hpa-final-5rps.txt) |
+
+The earlier 15 requests/s trial produced 440 HTTP 200 responses and four timeouts. The final demonstration uses 5 requests/s. At a final-trial sample, node CPU was 30%, node memory 21%, available VM RAM about 5.6 GiB, and free disk 6.4 GiB. [Pilot](evidence/hpa-pilot.txt) · [resource sample](evidence/resources-during-hpa.txt)
 
 ## Jenkins and releases
+
+Build numbers below refer to `AdaptiveOps/CI-CD-Integration-Local` unless the row identifies the historical `AdaptiveOps/CI-CD` job.
 
 | Capability | Status | Test and observation |
 |---|---|---|
@@ -47,10 +52,10 @@ Statuses describe the evidence collected on the Ubuntu VM during integration unl
 
 | Capability | Status | Test and observation |
 |---|---|---|
-| Prometheus readiness, configuration and rules | PASS | `promtool` verified config and two rules in the pod. Prometheus responded on loopback. |
+| Prometheus readiness, configuration and rules | PASS | `promtool` verified config and two rules in the pod. Final Prometheus target health showed 12 healthy targets, including eight application endpoints. [Live targets](evidence/prometheus-final-targets.txt) |
 | Traefik, Kubernetes and cAdvisor metrics | PASS | Live query results for ingress request counters, five Deployment replica series, node working set, filesystem and network. |
 | Application scrape targets and traffic | PASS | The instrumented Build 4 exposes per-pod requests, status and duration metrics for four backend services. The release gate observed 14 requests across two product pods with zero 5xx responses. [Prometheus evidence](evidence/prometheus-after-deployment.txt) and [Jenkins artifact](evidence/jenkins-success.txt) |
-| Grafana readiness, provisioning and data | PASS | The memory-backed SQLite startup reached Ready with zero pod restarts. The dashboard and datasource health endpoints returned HTTP 200, and a query proxied through Grafana returned five replica series. [HTTP evidence](evidence/http-and-grafana.txt) and [rollout evidence](evidence/grafana-readiness.txt) |
+| Grafana readiness, provisioning and data | PASS | Grafana remained Ready and datasource health was OK. All 16 panel queries succeeded at the recorded load time. Fifteen returned series and the backend 5xx query had no series during the successful trial. [Panel queries](evidence/grafana-final-panels.txt) · [rollout](evidence/grafana-readiness.txt) |
 | Monitoring-based deployment verification | PASS | Jenkins accessed the Prometheus endpoint with its restricted role and evaluated fresh release-scoped traffic. Build 3 demonstrated a real gate rejection and successful recovery. Tested staggered samples, missing data, counter resets, and request/error deltas. [Recovery evidence](evidence/jenkins-metrics-staggered-recovery.txt) and [successful gate](evidence/jenkins-success.txt) and [regression tests](evidence/repaired-gate-unit-tests.txt) |
 | Local alert evaluation | PASS | Prometheus loaded two healthy alert rules. The backend availability alert fired against the uninstrumented release. External delivery is deferred. [Alert evidence](evidence/prometheus-before-candidate.txt) |
 | Startup, shutdown and troubleshooting | PASS | Amer restarted Ubuntu after upgrading resources. The existing node and claim returned. The presentation forwards passed stop/start and the store passed all three read-only checks. [Recovery evidence](evidence/presentation-recovery.txt) |

@@ -1,0 +1,10 @@
+2026-12-09 12:02:52 UTC
+NAME                        CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
+adaptiveops-control-plane   3619m        30%      2428Mi          21%
+               total        used        free      shared  buff/cache   available
+Mem:           11441        5671         461         168        5696        5769
+Swap:           4095         958        3137
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        59G   50G  6.4G  89% /
+some avg10=0.24 avg60=0.38 avg300=0.90 total=468703751
+full avg10=0.23 avg60=0.31 avg300=0.74 total=367616028

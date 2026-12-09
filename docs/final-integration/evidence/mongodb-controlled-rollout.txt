@@ -1,0 +1,19 @@
+Server dry run confirmed that only MongoDB readiness timeout and interval change.
+-            "periodSeconds": 10,
++            "periodSeconds": 20,
+-            "timeoutSeconds": 5
++            "timeoutSeconds": 20
+statefulset.apps/mongodb patched
+Waiting for partitioned roll out to finish: 0 out of 1 new pods have been updated...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+Jenkins was idle before and after the rollout. No controlled traffic was sent.
+MongoDB pod UID bec67c78-abda-4309-a0f1-7eb0dbcb5111 -> a7e678a6-ec7a-4fdc-a7a7-810ccbdb64a3
+Original StatefulSet, MongoDB image, PVC and PV matched. Application collection counts and hashes matched after rollout.
+ecommerce_carts	carts	1
+ecommerce_orders	orders	1
+ecommerce_products	categories	10
+ecommerce_products	products	30
+ecommerce_users	users	1

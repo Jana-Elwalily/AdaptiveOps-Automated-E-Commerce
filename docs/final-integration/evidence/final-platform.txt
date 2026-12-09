@@ -1,0 +1,136 @@
+Final VM and Kubernetes capacity
+2026-12-09 12:05:18 UTC
+12
+               total        used        free      shared  buff/cache   available
+Mem:            11Gi       5.3Gi       673Mi       169Mi       5.6Gi       5.8Gi
+Swap:          4.0Gi       958Mi       3.1Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        59G   50G  6.4G  89% /
+NAME                        CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)
+adaptiveops-control-plane   2642m        22%      2416Mi          21%
+ok
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cart-service      2/2     2            2           5d14h
+deployment.apps/frontend          2/2     2            2           5d14h
+deployment.apps/order-service     2/2     2            2           5d14h
+deployment.apps/product-service   2/2     2            2           5d14h
+deployment.apps/user-service      2/2     2            2           5d14h
+
+NAME                       READY   AGE
+statefulset.apps/mongodb   1/1     6d15h
+
+NAME                                                      REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/cart-service-hpa      Deployment/cart-service      cpu: 23%/70%   2         5         2          11h
+horizontalpodautoscaler.autoscaling/frontend-hpa          Deployment/frontend          cpu: 2%/70%    2         5         2          11h
+horizontalpodautoscaler.autoscaling/order-service-hpa     Deployment/order-service     cpu: 24%/70%   2         5         2          11h
+horizontalpodautoscaler.autoscaling/product-service-hpa   Deployment/product-service   cpu: 25%/60%   2         3         2          11h
+horizontalpodautoscaler.autoscaling/user-service-hpa      Deployment/user-service      cpu: 24%/70%   2         5         2          11h
+
+NAME                                           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/mongodb-data-mongodb-0   Bound    pvc-ba93cebf-1259-4e6f-a831-8a96de9b0906   1Gi        RWO            standard       <unset>                 6d15h
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+metrics-server   1/1     1            1           11h
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+traefik   1/1     1            1           6d15h
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+grafana              1/1     1            1           11h
+kube-state-metrics   1/1     1            1           11h
+prometheus           1/1     1            1           11h
+NAME                     SERVICE                      AVAILABLE   AGE
+v1beta1.metrics.k8s.io   kube-system/metrics-server   True        11h
+{
+  "workload": "cart-service",
+  "reference": "adaptiveops/cart-service:build-4-5a53f0467ada",
+  "matches": 2
+}
+{
+  "workload": "frontend",
+  "reference": "adaptiveops/frontend:build-4-5a53f0467ada",
+  "matches": 2
+}
+{
+  "workload": "order-service",
+  "reference": "adaptiveops/order-service:build-4-5a53f0467ada",
+  "matches": 2
+}
+{
+  "workload": "product-service",
+  "reference": "adaptiveops/product-service:build-4-5a53f0467ada",
+  "matches": 2
+}
+{
+  "workload": "user-service",
+  "reference": "adaptiveops/user-service:build-4-5a53f0467ada",
+  "matches": 2
+}
+{
+  "job": "AdaptiveOps/CI-CD",
+  "number": 8,
+  "result": "SUCCESS",
+  "building": false,
+  "artifacts": [
+    "port-forward.log",
+    "previous-images.tsv"
+  ]
+}
+{
+  "job": "AdaptiveOps/CI-CD",
+  "number": 9,
+  "result": "FAILURE",
+  "building": false,
+  "artifacts": []
+}
+{
+  "job": "AdaptiveOps/CI-CD-Integration-Local",
+  "number": 4,
+  "result": "SUCCESS",
+  "building": false,
+  "artifacts": [
+    "metrics.txt",
+    "port-forward.log",
+    "previous-images.tsv",
+    "prom-port-forward.log",
+    "result.txt"
+  ]
+}
+{
+  "job": "AdaptiveOps/CI-CD-Integration-Local",
+  "number": 5,
+  "result": "FAILURE",
+  "building": false,
+  "artifacts": []
+}
+{
+  "job": "AdaptiveOps/CI-CD-Integration-Local",
+  "number": 6,
+  "result": "FAILURE",
+  "building": false,
+  "artifacts": [
+    "metrics.txt",
+    "port-forward.log",
+    "previous-images.tsv",
+    "prom-port-forward.log",
+    "result.txt"
+  ]
+}
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowJob",
+  "fullName": "AdaptiveOps/CI-CD-Integration-Local",
+  "buildable": false,
+  "inQueue": false
+}
+Live collection fingerprints still match after isolated testing and read-only load.
+{
+  "new_mongodb_pod_warnings": []
+}
+===== ADAPTIVEOPS SMOKE TESTS =====
+Target: http://127.0.0.1:8081
+[PASS] Frontend accessibility
+[PASS] Product API
+[PASS] Categories API
+
+===== TEST SUMMARY =====
+Total:  3
+Passed: 3
+Failed: 0
+All smoke tests passed

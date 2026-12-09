@@ -1,0 +1,103 @@
+[
+  {
+    "name": "cart-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/cart-service:build-4-5a53f0467ada"
+  },
+  {
+    "name": "frontend",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/frontend:build-4-5a53f0467ada"
+  },
+  {
+    "name": "order-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/order-service:build-4-5a53f0467ada"
+  },
+  {
+    "name": "product-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/product-service:build-4-5a53f0467ada"
+  },
+  {
+    "name": "user-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/user-service:build-4-5a53f0467ada"
+  }
+]
+===== ADAPTIVEOPS SMOKE TESTS =====
+Target: http://127.0.0.1:8081
+[PASS] Frontend accessibility
+[PASS] Product API
+[PASS] Categories API
+
+===== TEST SUMMARY =====
+Total:  3
+Passed: 3
+Failed: 0
+All smoke tests passed
+{
+  "total": 1
+}
+[PASS] Frontend accessibility
+[PASS] User service health
+[PASS] Product service health
+[PASS] Cart service health
+[PASS] Order service health
+[PASS] Product API
+[PASS] Categories API
+Total:  7
+Passed: 7
+Failed: 0
+PASS: R1: register new user and password not returned
+PASS: R2: Duplicate email rejected
+PASS: S1: Search Match
+PASS: S2: Search No Match
+PASS: S3: Login works
+PASS: S4: wrong password rejected
+PASS: S5.1: adding to cart works
+PASS: S5.2: cart keeps item
+PASS: S6: carts are separate
+PASS: S7: order created
+PASS: S8: payment accepted
+PASS: S9: failed payment
+PASS: S10: duplicate payment rejected
+CI environment removed successfully
+Isolated verification finished with no retained project containers, volumes or networks.
+[
+  {
+    "name": "cart-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/cart-service:build-4-5a53f0467ada"
+  },
+  {
+    "name": "frontend",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/frontend:build-4-5a53f0467ada"
+  },
+  {
+    "name": "order-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/order-service:build-4-5a53f0467ada"
+  },
+  {
+    "name": "product-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/product-service:build-4-5a53f0467ada"
+  },
+  {
+    "name": "user-service",
+    "ready": 2,
+    "desired": 2,
+    "image": "adaptiveops/user-service:build-4-5a53f0467ada"
+  }
+]

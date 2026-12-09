@@ -1,0 +1,6 @@
+Live MongoDB probe fields
+{
+  "timeoutSeconds": 20,
+  "periodSeconds": 20
+}
+Product HPA specification matches Kubernetes server dry run of the repository manifest.

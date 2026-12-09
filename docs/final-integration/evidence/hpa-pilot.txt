@@ -1,0 +1,35 @@
+target_rps=15 elapsed_seconds=47.0 responses={'200': 440, 'failed': 4} reason=duration complete
+p95_ms=1490.7
+utc	current	desired	cpu_percent	ready	HTTP
+11:55:13	2	2	21	2	200
+11:55:19	2	2	21	2	200
+11:55:30	2	2	24	2	200
+11:55:41	2	3	329	2	200
+11:55:51	2	3	329	2	200
+11:56:01	3	3	459	3	200
+11:56:12	3	3	430	3	200
+11:56:23	3	3	430	3	200
+11:56:33	3	3	189	3	200
+11:56:44	3	3	38	3	200
+11:56:54	3	3	38	3	200
+11:57:05	3	3	28	3	200
+11:57:16	3	3	43	3	200
+11:57:26	3	3	43	3	200
+11:57:36	3	3	25	3	200
+11:57:47	3	3	33	3	200
+11:57:58	3	3	34	3	200
+11:58:09	3	3	34	3	200
+11:58:20	3	3	28	3	200
+11:58:31	3	3	30	3	200
+11:58:42	3	3	30	3	200
+11:58:52	3	3	33	3	200
+11:59:03	3	3	30	3	200
+11:59:14	3	3	28	3	200
+11:59:25	3	3	28	3	200
+Per-pod request counts before traffic
+product-service-5467544ff8-kdvzc	2
+product-service-5467544ff8-hdqc4	3
+Per-pod request counts after traffic
+product-service-5467544ff8-kdvzc	222
+product-service-5467544ff8-hdqc4	223
+product-service-5467544ff8-96nxk	10

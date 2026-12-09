@@ -22,7 +22,7 @@ flowchart LR
     Grafana -->|datasource| Prometheus
 ```
 
-Traefik's CRD provider discovers ready endpoints and usually balances directly to pod endpoints for these routes. ClusterIP Services supply stable discovery and route backend connections inside the cluster. The product HPA allows two to three replicas at 45% CPU utilization of its 100m request, with a 15-second scale-up stabilization window and 60-second downscale window. The other HPAs retain their configured CPU targets and replica ranges. HPA reads Metrics Server. Prometheus collects separate observability data.
+Traefik's CRD provider discovers ready endpoints and usually balances directly to pod endpoints for these routes. ClusterIP Services supply stable discovery and route backend connections inside the cluster. The product HPA allows two to three replicas at 60% CPU utilization of its 100m request, with a 15-second scale-up stabilization window and 60-second downscale window. The other HPAs retain their configured CPU targets and replica ranges. HPA reads Metrics Server. Prometheus collects separate observability data.
 
 ```mermaid
 flowchart LR

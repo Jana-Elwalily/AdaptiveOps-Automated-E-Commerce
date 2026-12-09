@@ -33,7 +33,7 @@ def probe():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rps", type=int, default=10)
+    parser.add_argument("--rps", type=int, default=5)
     parser.add_argument("--seconds", type=int, default=60)
     args = parser.parse_args()
     if not 1 <= args.rps <= 45 or not 5 <= args.seconds <= 180:

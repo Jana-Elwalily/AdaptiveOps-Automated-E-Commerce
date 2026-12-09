@@ -281,7 +281,7 @@ Our Product Service HPA configuration:
 |---|---:|
 | Minimum replicas | 2 |
 | Maximum replicas | 3 |
-| CPU target | 45% |
+| CPU target | 60% |
 
 Check the HPA:
 

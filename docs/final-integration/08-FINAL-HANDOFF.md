@@ -9,11 +9,15 @@ The Ubuntu VM serves release `build-4-5a53f0467ada` on the original kind cluster
 | Rollback | Build 6 passed its release gate, deliberately failed, restored all five Build 4 images, and passed recovery checks. Its Jenkins result is FAILURE and its recovery artifact is PASS. |
 | AWS preparation | Terraform formatting and offline provider validation passed. Local Ansible audit passed with zero changes. The fresh-host run, AWS plan and live cloud deployment await separate approval. |
 
+The final snapshot showed 12 vCPUs, 5.8 GiB available RAM and 6.4 GiB free disk. Kubernetes reported 22% CPU and 21% memory use after the traffic test. The remaining limitations are the deferred major Mongoose upgrade and the fresh AWS execution pending separate authorization. [Final platform checks](evidence/final-platform.txt) · [Known limitations](07-KNOWN-LIMITATIONS.md)
+
 The branch is `feature/final-project-integration` and was created from GitHub main at `e397ab4afd54bb446e55db90b3c2ebda46f295b0`. Build 4 used implementation revision `5a53f0467ada`. Subsequent commits tune the product HPA and MongoDB readiness. Inspect the local checkout with `git log --oneline origin/main..HEAD`. The temporary Jenkins job is disabled and retains its history. The established Jenkins main job retains its GitHub configuration.
 
-## Remaining live verification
+## Live demo readiness
 
-The running MongoDB pod intermittently fails its five-second shell probe. The store passed its read-only checks, but a new product replica could not connect reliably. The updated StatefulSet probe passed server-side dry-run and a private backup passed gzip validation. The single-pod rollout requires approval before the controlled HPA demonstration can be repeated. Earlier controller events and release metrics already show automatic scaling and traffic distributed across multiple ready product pods. [Incident evidence](evidence/mongodb-probe-incident.txt)
+The approved MongoDB rollout kept the original StatefulSet, image, PVC and PV. The isolated backup restore and post-rollout checks matched all 43 documents and collection fingerprints. All five applications returned to two Ready replicas. The final traffic test observed two → three → two product pods, with 299 HTTP 200 responses and requests on three distinct replicas. The checked recovery archive and raw pre-change metadata are stored under `~/.local/state/adaptiveops-integration/mongodb-recovery.xfDrSWn4/` with owner-only access. Use the 5 requests/s profile during the presentation. [Verification report](04-VERIFICATION-REPORT.md)
+
+The current release comes from **AdaptiveOps/CI-CD-Integration-Local Build 4**. **AdaptiveOps/CI-CD Build 8** is the historical release used before integration. **AdaptiveOps/CI-CD Build 9** is the historical credential failure. The repaired local validation history remains available.
 
 ## Open the demo
 

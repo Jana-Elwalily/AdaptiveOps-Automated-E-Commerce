@@ -16,7 +16,7 @@
 9. **What does the functional suite assert?** Registration avoids returning the password, duplicate registration fails, search works, login handles valid/invalid credentials, carts persist and remain customer-specific, and orders and simulated payments enforce the current API contract. Invalid payment intentionally expects the current HTTP 500.
 10. **How do the eight original builds support the demo?** Builds 7 and 8 show real automatic SCM triggering. Build 8 shows both test suites and successful rollouts. Build 5 shows pre-deploy rejection and build 4 shows deliberate post-deploy failure and recovery. Use the report to distinguish new evidence.
 11. **Who sends traffic to pods?** Traefik matches prefixes and its Kubernetes CRD provider resolves the ready backend endpoints. Per-pod request counters show which ready endpoints handled the traffic.
-12. **Which metrics does HPA use?** The Metrics Server CPU metric, relative to each workload's CPU request. For the product Deployment, 45% of 100m means a target of approximately 45m per pod. Dashboard CPU from cAdvisor is separate.
+12. **Which metrics does HPA use?** The Metrics Server CPU metric, relative to each workload's CPU request. For the product Deployment, 60% of 100m means a target of approximately 60m per pod. Dashboard CPU from cAdvisor is separate.
 13. **How do you reason about slow downscaling?** HPA remembers recent recommendations through the stabilization window. The product demo waits 60 seconds for downscale stabilization and needs another controller reconciliation and pod termination.
 14. **What does Grafana query?** The in-cluster Prometheus Service using a fixed provisioned UID. Validate both target health and an actual query result if a panel is empty.
 
