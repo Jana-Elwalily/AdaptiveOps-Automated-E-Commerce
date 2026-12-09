@@ -72,6 +72,8 @@ metadata:
   namespace: monitoring
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: grafana
@@ -94,6 +96,10 @@ spec:
               value: "false"
             - name: GF_PLUGINS_PREINSTALL_DISABLED
               value: "true"
+            # The demo uses the Prometheus datasource and built-in time-series panels.
+            - name: GF_PLUGINS_DISABLE_PLUGINS
+              value: >-
+                canvas,cloudwatch,elasticsearch,grafana-azure-monitor-datasource,grafana-postgresql-datasource,grafana-pyroscope-datasource,influxdb,jaeger,loki,mssql,mysql,opentsdb,stackdriver,tempo,testdata,zipkin
             - name: GF_USERS_ALLOW_SIGN_UP
               value: "false"
             - name: GF_ANALYTICS_REPORTING_ENABLED
@@ -109,7 +115,7 @@ spec:
               port: http
           resources:
             requests: {cpu: 50m, memory: 128Mi}
-            limits: {cpu: 500m, memory: 384Mi}
+            limits: {cpu: "1", memory: 384Mi}
           volumeMounts:
             - name: datasource
               mountPath: /etc/grafana/provisioning/datasources
