@@ -1,0 +1,19 @@
+feature/final-project-integration
+e397ab4afd54bb446e55db90b3c2ebda46f295b0
+NAME                        STATUS   ROLES           AGE    VERSION
+adaptiveops-control-plane   Ready    control-plane   6d4h   v1.34.0
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS                                  IMAGES                                             SELECTOR
+deployment.apps/cart-service      2/2     2            2           5d2h   cart-service                                adaptiveops/cart-service:build-8-857725188154      app=cart-service
+deployment.apps/frontend          2/2     2            2           5d2h   adaptiveops-automated-e-commerce-frontend   adaptiveops/frontend:build-8-857725188154          app=frontend
+deployment.apps/order-service     2/2     2            2           5d2h   order-service                               adaptiveops/order-service:build-8-857725188154     app=order-service
+deployment.apps/product-service   2/2     2            2           5d2h   product-service                             adaptiveops/product-service:build-8-857725188154   app=product-service
+deployment.apps/user-service      2/2     2            2           5d2h   user-service                                adaptiveops/user-service:build-8-857725188154      app=user-service
+
+NAME                       READY   AGE    CONTAINERS   IMAGES
+statefulset.apps/mongodb   1/1     6d3h   mongodb      mongo:7.0
+
+NAME                                           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE    VOLUMEMODE
+persistentvolumeclaim/mongodb-data-mongodb-0   Bound    pvc-ba93cebf-1259-4e6f-a831-8a96de9b0906   1Gi        RWO            standard       <unset>                 6d3h   Filesystem
+yes
+no
+no

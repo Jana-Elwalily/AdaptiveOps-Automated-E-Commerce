@@ -1,0 +1,5 @@
+grafana-85dd5767b4-k9k5p	2026-12-09T02:51:00Z	True 2026-12-09T02:52:04Z	0
+{
+  "database": "ok",
+  "version": "13.4.0"
+}

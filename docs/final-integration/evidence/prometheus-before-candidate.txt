@@ -1,0 +1,14 @@
+2026-12-09 02:52:57 UTC
+adaptiveops-services	down	8
+kube-state-metrics	up	1
+kubelet-cadvisor	up	1
+prometheus	up	1
+traefik	up	1
+kube_deployment_status_replicas_available	success	5
+container_cpu_usage_seconds_total{id="/"}	success	1
+container_memory_working_set_bytes{id="/"}	success	1
+container_fs_usage_bytes{id="/"}	success	7
+container_network_receive_bytes_total{id="/"}	success	1
+traefik_service_requests_total	success	5
+AdaptiveOpsBackendUnavailable	ok	firing
+AdaptiveOpsDeploymentUnavailable	ok	pending

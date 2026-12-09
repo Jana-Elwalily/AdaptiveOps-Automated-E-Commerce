@@ -1,0 +1,46 @@
+4	SUCCESS	649428	metrics.txt,port-forward.log,previous-images.tsv,prom-port-forward.log,result.txt
+Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
+[2026-12-09T03:37:18.118Z] Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
+[2026-12-09T03:37:26.435Z] + identity=system:serviceaccount:default:adaptiveops-jenkins
+[2026-12-09T03:37:29.741Z] Application image tag: build-4-5a53f0467ada
+[2026-12-09T03:38:41.971Z] + echo All five application images verified
+[2026-12-09T03:38:41.971Z] All five application images verified
+[2026-12-09T03:39:52.064Z] [PASS] Frontend accessibility
+[2026-12-09T03:39:55.308Z] [PASS] User service health
+[2026-12-09T03:39:55.308Z] [PASS] Product service health
+[2026-12-09T03:39:58.567Z] [PASS] Cart service health
+[2026-12-09T03:40:01.823Z] [PASS] Order service health
+[2026-12-09T03:40:01.823Z] [PASS] Product API
+[2026-12-09T03:40:01.823Z] [PASS] Categories API
+[2026-12-09T03:40:09.834Z] PASS: R1: register new user and password not returned
+[2026-12-09T03:40:10.085Z] PASS: R2: Duplicate email rejected
+[2026-12-09T03:40:10.085Z] PASS: S1: Search Match
+[2026-12-09T03:40:10.085Z] PASS: S2: Search No Match
+[2026-12-09T03:40:10.349Z] PASS: S3: Login works
+[2026-12-09T03:40:10.602Z] PASS: S4: wrong password rejected
+[2026-12-09T03:40:11.156Z] PASS: S5.1: adding to cart works
+[2026-12-09T03:40:11.156Z] PASS: S5.2: cart keeps item
+[2026-12-09T03:40:12.078Z] PASS: S6: carts are separate
+[2026-12-09T03:40:13.000Z] PASS: S7: order created
+[2026-12-09T03:40:13.925Z] PASS: S8: payment accepted
+[2026-12-09T03:40:14.176Z] PASS: S9: failed payment
+[2026-12-09T03:40:14.176Z] PASS: S10: duplicate payment rejected
+[2026-12-09T03:41:19.607Z] CI environment removed successfully
+[2026-12-09T03:46:06.547Z] All five Kubernetes images verified
+[2026-12-09T03:46:25.500Z] [PASS] Frontend accessibility
+[2026-12-09T03:46:25.758Z] [PASS] Product API
+[2026-12-09T03:46:26.009Z] [PASS] Categories API
+[2026-12-09T03:47:25.364Z] deployment "user-service" successfully rolled out
+[2026-12-09T03:47:26.285Z] deployment "product-service" successfully rolled out
+[2026-12-09T03:47:28.837Z] deployment "cart-service" successfully rolled out
+[2026-12-09T03:47:30.709Z] deployment "order-service" successfully rolled out
+[2026-12-09T03:47:33.219Z] deployment "frontend" successfully rolled out
+[2026-12-09T03:47:33.487Z] [PASS] Frontend accessibility
+[2026-12-09T03:47:34.846Z] [PASS] Product API
+[2026-12-09T03:47:35.101Z] [PASS] Categories API
+[2026-12-09T03:47:47.250Z] release=build-4-5a53f0467ada requests=14 errors_5xx=0 error_rate=0.00% active_product_pods=2
+[2026-12-09T03:47:47.250Z] [PASS] Fresh release metrics verified
+Finished: SUCCESS
+release=build-4-5a53f0467ada exit_status=0 recovery=not-needed
+release=build-4-5a53f0467ada requests=14 errors_5xx=0 error_rate=0.00% active_product_pods=2
+[PASS] Fresh release metrics verified

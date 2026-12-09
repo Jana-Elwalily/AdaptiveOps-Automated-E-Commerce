@@ -1,0 +1,60 @@
+State  Recv-Q Send-Q      Local Address:Port  Peer Address:Port
+               total        used        free      shared  buff/cache   available
+Mem:            11Gi       5.3Gi       303Mi       174Mi       6.0Gi       5.9Gi
+Swap:          4.0Gi       908Mi       3.1Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        59G   50G  6.4G  89% /
+Docker server 29.7.2
+active
+jenkins      http://127.0.0.1:8080
+NAME                        STATUS   ROLES           AGE     VERSION
+adaptiveops-control-plane   Ready    control-plane   6d14h   v1.34.0
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cart-service      2/2     2            2           5d12h
+deployment.apps/frontend          2/2     2            2           5d12h
+deployment.apps/order-service     2/2     2            2           5d12h
+deployment.apps/product-service   2/3     3            2           5d13h
+deployment.apps/user-service      2/2     2            2           5d12h
+
+NAME                       READY   AGE
+statefulset.apps/mongodb   0/1     6d13h
+
+NAME                                           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/mongodb-data-mongodb-0   Bound    pvc-ba93cebf-1259-4e6f-a831-8a96de9b0906   1Gi        RWO            standard       <unset>                 6d13h
+
+NAME                                                      REFERENCE                    TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/cart-service-hpa      Deployment/cart-service      cpu: 22%/70%   2         5         2          9h
+horizontalpodautoscaler.autoscaling/frontend-hpa          Deployment/frontend          cpu: 2%/70%    2         5         2          9h
+horizontalpodautoscaler.autoscaling/order-service-hpa     Deployment/order-service     cpu: 26%/70%   2         5         2          9h
+horizontalpodautoscaler.autoscaling/product-service-hpa   Deployment/product-service   cpu: 21%/45%   2         3         3          9h
+horizontalpodautoscaler.autoscaling/user-service-hpa      Deployment/user-service      cpu: 23%/70%   2         5         2          9h
+NAME                               CPU(cores)   MEMORY(bytes)   
+cart-service-645fc4fd8c-49fxc      23m          43Mi            
+cart-service-645fc4fd8c-svxcs      22m          43Mi            
+frontend-799d64cb89-jn9qj          1m           10Mi            
+frontend-799d64cb89-wsnwx          1m           10Mi            
+mongodb-0                          393m         347Mi           
+order-service-7bfdb9d698-cx5m6     29m          47Mi            
+order-service-7bfdb9d698-pgxnl     24m          44Mi            
+product-service-5467544ff8-hdqc4   21m          40Mi            
+product-service-5467544ff8-kdvzc   22m          40Mi            
+user-service-54df9f7b95-dtdvf      23m          43Mi            
+user-service-54df9f7b95-qjgs7      24m          41Mi            
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+grafana              1/1     1            1           9h
+kube-state-metrics   1/1     1            1           9h
+prometheus           1/1     1            1           9h
+traefik      http://127.0.0.1:8081
+grafana      http://127.0.0.1:3000
+prometheus   http://127.0.0.1:9090
+===== ADAPTIVEOPS SMOKE TESTS =====
+Target: http://127.0.0.1:8081
+[PASS] Frontend accessibility
+[PASS] Product API
+[PASS] Categories API
+
+===== TEST SUMMARY =====
+Total:  3
+Passed: 3
+Failed: 0
+All smoke tests passed

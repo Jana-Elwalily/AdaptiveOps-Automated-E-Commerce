@@ -1,0 +1,10 @@
+2026-12-09 01:19:18 UTC
+some avg10=23.20 avg60=25.47 avg300=26.56 total=686580692
+full avg10=10.54 avg60=11.81 avg300=12.19 total=359454346
+some avg10=77.44 avg60=81.25 avg300=79.65 total=1914846360
+full avg10=4.79 avg60=6.57 avg300=6.05 total=132620549
+MemAvailable:    2398240 kB
+/dev/sda2        59G   43G   14G  77% /
+Kubernetes /readyz reported etcd and etcd-readiness failure during candidate startup.
+Stopped the exact isolated candidate Compose project to reduce VM pressure.
+The deployment stage was gated behind successful isolated tests.

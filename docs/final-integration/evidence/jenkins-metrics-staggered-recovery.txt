@@ -1,0 +1,18 @@
+[2026-12-09T03:34:22.937Z] deployment "user-service" successfully rolled out
+[2026-12-09T03:34:26.192Z] deployment "product-service" successfully rolled out
+[2026-12-09T03:34:28.710Z] deployment "cart-service" successfully rolled out
+[2026-12-09T03:34:31.209Z] deployment "order-service" successfully rolled out
+[2026-12-09T03:34:33.081Z] deployment "frontend" successfully rolled out
+[2026-12-09T03:34:46.644Z] [FAIL] product pod membership or process start changed in the observation window
+[2026-12-09T03:34:46.644Z] ===== AUTOMATIC ROLLBACK STARTED =====
+[2026-12-09T03:35:45.012Z] deployment "user-service" successfully rolled out
+[2026-12-09T03:35:50.244Z] deployment "product-service" successfully rolled out
+[2026-12-09T03:35:55.180Z] deployment "cart-service" successfully rolled out
+[2026-12-09T03:35:57.686Z] deployment "order-service" successfully rolled out
+[2026-12-09T03:36:00.945Z] deployment "frontend" successfully rolled out
+[2026-12-09T03:36:17.517Z] ===== AUTOMATIC ROLLBACK SUCCESSFUL =====
+Finished: FAILURE
+Product scrape timestamps in the failure window. The two pods were sampled at different times.
+product-service-b96bd97b9-7rv74	1796787273.519,1796787278.525,1796787283.519
+product-service-b96bd97b9-s9z8l	1796787270.048,1796787275.045,1796787280.048,1796787285.048
+release=build-3-0ce47d95278c exit_status=1 recovery=passed

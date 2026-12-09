@@ -1,0 +1,11 @@
+2026-12-09 10:29:14 UTC
+NAME              READY   UP-TO-DATE   AVAILABLE   AGE
+product-service   2/3     3            2           5d13h
+NAME                               READY   STATUS             RESTARTS        AGE
+product-service-5467544ff8-h2hff   0/1     CrashLoopBackOff   13 (4m3s ago)   54m
+product-service-5467544ff8-hdqc4   1/1     Running            0               6h23m
+product-service-5467544ff8-kdvzc   1/1     Running            0               6h23m
+2755	2026-12-09T10:25:57Z	Readiness probe failed: command timed out: "mongosh --quiet --eval db.adminCommand('ping').ok" timed out after 5s
+Recorded MongoDB EndpointSlice observations: 10:26:57 UTC false, 10:27:02 to 10:27:28 true, 10:27:33 to 10:27:43 false.
+The crashing product pod reported ECONNREFUSED on the MongoDB Service.
+MongoDB StatefulSet change passed server-side dry run. Compressed logical backup passed gzip validation.

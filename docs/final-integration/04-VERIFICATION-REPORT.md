@@ -1,0 +1,57 @@
+# Verification report
+
+Statuses describe the evidence collected on the Ubuntu VM during integration unless marked historical. See [evidence files](evidence/) and the [journal](02-IMPLEMENTATION-JOURNAL.md) for commands and the recovery sequence.
+
+## Infrastructure
+
+| Capability | Status | Test and observation |
+|---|---|---|
+| Terraform formatting, init, validation | PASS | Ran `fmt -check -recursive`, `init -backend=false -lockfile=readonly`, and `validate` in an isolated copy with AWS 5.100.0 and random 3.9.1. [Static evidence](evidence/static-validation.txt) |
+| Earlier AWS lifecycle | PASS | Original T10 evidence records initial plan, create, remote Ansible run and destroy for the original infrastructure sizing. [Team evidence](../../infra/terraform/evidence/) |
+| Repaired live AWS plan and provisioning | BLOCKED | Requires approved AWS authentication, VPC/subnet and explicit authorization. No cloud resources were created or changed during integration. |
+| Ansible configuration, syntax and inventory | PASS | Playbook syntax, inventory graph, check mode and normal read-only audit all passed. The latter two returned zero changes. [Static evidence](evidence/static-validation.txt) |
+| Local dependency access | PASS | Docker, Compose, kind, Helm, kubectl and Python requests ran through the local audit. The confined snap launcher failed in the Codex process. The executable reached the API. |
+| Existing kind bootstrap and idempotence | PASS | Ran cluster mode twice against the existing node. Both returned Ready and kept its original UID. [Bootstrap evidence](evidence/local-bootstrap-rbac.txt) |
+| Fresh Ubuntu dependency installation and full kind creation | NOT TESTED | Static syntax and client render checked. Requires the approved fresh-host scenario. No second cluster was created on the constrained presentation VM. |
+| Existing-cluster add-on integration | PASS | Monitoring manifests and Metrics Server applied to the original cluster. Metrics API became available. RBAC behavior matched the permitted and denied operations. [Bootstrap evidence](evidence/local-bootstrap-rbac.txt) |
+
+## Application and traffic management
+
+| Capability | Status | Test and observation |
+|---|---|---|
+| kind node and workloads | PASS | Kubernetes 1.34 was Ready with ten available application replicas at baseline. The backed-up configuration and node are from the original environment. [Initial state](evidence/initial-cluster.txt) |
+| MongoDB and persistent claim | PASS | StatefulSet ready and original claim bound. Product and category reads use its stored data. The same PVC was present after the VM restart and the storefront still served its catalog. |
+| Current MongoDB readiness | FAIL | The five-second probe times out and intermittently removes its only Service endpoint. MongoDB data was backed up privately and the updated 20-second probe passed Kubernetes server dry-run. The single-pod rollout awaits approval. [Incident evidence](evidence/mongodb-probe-incident.txt) |
+| Traefik recovery and routing manifests | PASS | The startup probe repair allowed a successful Traefik rollout. The storefront, products, categories and Anker search returned HTTP 200. Protected routes returned 401 without credentials. [HTTP evidence](evidence/http-and-grafana.txt) |
+| Metrics Server and all five HPA targets | PASS | Aggregated API available, `kubectl top` provided pod CPU and memory, and all HPAs reported live CPU utilization. |
+| Traffic distribution across pods | PASS | Metrics collected during the Build 4 gate measured traffic reaching two distinct product pods. [Per-pod metrics](evidence/prometheus-after-deployment.txt) |
+| HPA automatic scale-up | PASS | Product HPA emitted `SuccessfulRescale` to three replicas after CPU exceeded target. [Controller events](evidence/hpa-controller-events.txt) |
+| HPA automatic scale-down | PASS | Product HPA emitted `SuccessfulRescale` back to two after utilization fell below target. [Controller events](evidence/hpa-controller-events.txt) |
+| Controlled HPA traffic on the final configuration | BLOCKED | The current three-replica Deployment has two Ready pods and a crashing third pod, so a stable two-pod baseline is unavailable. The recorded controller events still confirm earlier automatic scale-up and scale-down. [Incident evidence](evidence/mongodb-probe-incident.txt) |
+
+## Jenkins and releases
+
+| Capability | Status | Test and observation |
+|---|---|---|
+| Jenkins service and SCM integration | PASS | Service responded on localhost. `AdaptiveOps / CI-CD` targets official GitHub main. Build 9 was automatically triggered by the PR 6 commit. |
+| Jenkins ServiceAccount and least privilege | PASS | VM owner verified authentication after renewal. Namespace permission checks allowed named deployment patches and forwards, denied Secret access and unrelated deploy/forward actions. [RBAC evidence](evidence/local-bootstrap-rbac.txt) |
+| Builds 4, 5 and 8 | PASS | Build 4 rejected a release after deployment and successfully recovered. Build 5 rejected a deliberate isolated failure. Build 8 passed seven smoke and 13 functional checks plus six live HTTP checks. |
+| Jenkinsfile validation and isolated Jenkins checkout | PASS | Jenkins validated the declarative file and the temporary job checked out the final tested implementation `5a53f0467ada` from the loopback Git snapshot. The main job retains GitHub main. |
+| Image build, versioning and distribution | PASS | Jenkins compiled and verified all five images. Build 4 assigned `build-4-5a53f0467ada`, loaded all five images into kind and inspected the node image store. [Build 4](evidence/jenkins-success.txt) |
+| Isolated Compose smoke, seed and functional suites | PASS | The MongoDB protocol ping, seven smoke checks, catalog seed and thirteen functional checks passed. The CI project had two isolated networks and a temporary MongoDB volume. Jenkins removed these resources. [Build 4](evidence/jenkins-success.txt) and [MongoDB probe](evidence/ci-mongodb-probe.txt) |
+| Pre-deploy rejection and cleanup | PASS | Build 5 stopped only the isolated product container. Product checks returned 502, Jenkins skipped deployment, and Docker reported zero retained project containers, volumes or networks. The live image references were identical and the read-only suite still passed. [Rejection](evidence/jenkins-reject.txt) and [cleanup](evidence/compose-cleanup-and-live-release.txt) |
+| Automated deployment, rolling update and archived evidence | PASS | Build 4 passed three existing-release checks, rolled out all five Deployments and passed three post-deploy checks. Jenkins archived metrics, port-forward logs, previous images and release result. [Build 4](evidence/jenkins-success.txt) |
+| Deliberate post-deploy rollback and recovery | PASS | Build 6 passed candidate and release metrics checks before the simulated failure. Jenkins restored and verified all five prior images, reran the live smoke checks, archived `recovery=passed`, and correctly reported FAILURE. [Build 6](evidence/jenkins-rollback.txt) and [restored images](evidence/restored-image-references.txt) |
+
+## Monitoring and presentation
+
+| Capability | Status | Test and observation |
+|---|---|---|
+| Prometheus readiness, configuration and rules | PASS | `promtool` verified config and two rules in the pod. Prometheus responded on loopback. |
+| Traefik, Kubernetes and cAdvisor metrics | PASS | Live query results for ingress request counters, five Deployment replica series, node working set, filesystem and network. |
+| Application scrape targets and traffic | PASS | The instrumented Build 4 exposes per-pod requests, status and duration metrics for four backend services. The release gate observed 14 requests across two product pods with zero 5xx responses. [Prometheus evidence](evidence/prometheus-after-deployment.txt) and [Jenkins artifact](evidence/jenkins-success.txt) |
+| Grafana readiness, provisioning and data | PASS | The memory-backed SQLite startup reached Ready with zero pod restarts. The dashboard and datasource health endpoints returned HTTP 200, and a query proxied through Grafana returned five replica series. [HTTP evidence](evidence/http-and-grafana.txt) and [rollout evidence](evidence/grafana-readiness.txt) |
+| Monitoring-based deployment verification | PASS | Jenkins accessed the Prometheus endpoint with its restricted role and evaluated fresh release-scoped traffic. Build 3 demonstrated a real gate rejection and successful recovery. Tested staggered samples, missing data, counter resets, and request/error deltas. [Recovery evidence](evidence/jenkins-metrics-staggered-recovery.txt) and [successful gate](evidence/jenkins-success.txt) and [regression tests](evidence/repaired-gate-unit-tests.txt) |
+| Local alert evaluation | PASS | Prometheus loaded two healthy alert rules. The backend availability alert fired against the uninstrumented release. External delivery is deferred. [Alert evidence](evidence/prometheus-before-candidate.txt) |
+| Startup, shutdown and troubleshooting | PASS | Amer restarted Ubuntu after upgrading resources. The existing node and claim returned. The presentation forwards passed stop/start and the store passed all three read-only checks. [Recovery evidence](evidence/presentation-recovery.txt) |
+| Technical documentation and examiner questions | PASS | See [architecture](03-FINAL-ARCHITECTURE.md), [guide](06-PRESENTATION-GUIDE.md), [technical explanation](09-CODE-AND-TECHNICAL-EXPLANATION.md), [Q&A](10-GRADUATION-DISCUSSION-QA.md), [AWS guide](11-AWS-DEPLOYMENT-GUIDE.md). |

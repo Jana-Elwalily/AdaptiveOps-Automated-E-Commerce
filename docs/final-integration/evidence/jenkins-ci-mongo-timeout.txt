@@ -1,0 +1,9 @@
+[2026-12-09T03:16:47.021Z] + echo All five application images verified
+[2026-12-09T03:16:47.021Z] All five application images verified
+[2026-12-09T03:19:10.243Z] dependency failed to start: container adaptiveops-ci-2-mongodb-1 is unhealthy
+[2026-12-09T03:19:55.001Z] CI environment removed successfully
+Stage "Load Images into Kubernetes" skipped due to earlier failure(s)
+Stage "Verify Kubernetes Images" skipped due to earlier failure(s)
+Stage "Deploy and Verify" skipped due to earlier failure(s)
+Finished: FAILURE
+All Compose-project containers and its temporary volume were absent after cleanup.

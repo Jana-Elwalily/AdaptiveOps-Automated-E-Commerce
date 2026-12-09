@@ -1,0 +1,16 @@
+Project adaptiveops-ci-2  containers=0  volumes=0  networks=0
+Project adaptiveops-ci-3  containers=0  volumes=0  networks=0
+Project adaptiveops-ci-4  containers=0  volumes=0  networks=0
+Project adaptiveops-ci-5  containers=0  volumes=0  networks=0
+The deployed image references were identical before and after Build 5.
+[PASS] Product API
+[PASS] Categories API
+
+===== TEST SUMMARY =====
+Total:  3
+Passed: 3
+Failed: 0
+All smoke tests passed
+Project adaptiveops-ci-6 ps count=0
+Project adaptiveops-ci-6 volume count=0
+Project adaptiveops-ci-6 network count=0

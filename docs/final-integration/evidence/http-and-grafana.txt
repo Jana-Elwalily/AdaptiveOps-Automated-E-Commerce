@@ -1,0 +1,17 @@
+/ HTTP 200
+/api/products HTTP 200
+/api/categories HTTP 200
+/api/auth/me HTTP 401
+/api/users/profile HTTP 401
+/api/cart HTTP 404
+/api/orders HTTP 404
+/api/payments HTTP 404
+/api/products?search=Anker HTTP 200
+Anker results: 1
+/api/health HTTP 200
+Grafana database: ok
+/api/dashboards/uid/adaptiveops HTTP 200
+Dashboard: AdaptiveOps Overview, panels=16
+/api/datasources/uid/adaptiveops-prometheus/health HTTP 200
+Datasource: OK
+Grafana proxied deployment metrics: 5 series

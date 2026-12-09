@@ -1,0 +1,10 @@
+test_baseline_excludes_other_pods_and_uses_fresh_release_selector (ci.test_check_metrics.MetricsObservationTest.test_baseline_excludes_other_pods_and_uses_fresh_release_selector) ... ok
+test_counter_reset_rejects_window (ci.test_check_metrics.MetricsObservationTest.test_counter_reset_rejects_window) ... ok
+test_delta_counts_requests_and_errors_inside_window (ci.test_check_metrics.MetricsObservationTest.test_delta_counts_requests_and_errors_inside_window) ... ok
+test_no_fresh_samples_fails_closed (ci.test_check_metrics.MetricsObservationTest.test_no_fresh_samples_fails_closed) ... ok
+test_waits_for_lagging_target_instead_of_comparing_a_subset (ci.test_check_metrics.MetricsObservationTest.test_waits_for_lagging_target_instead_of_comparing_a_subset) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.008s
+
+OK

@@ -1,0 +1,4 @@
+28m         Normal    SuccessfulRescale              horizontalpodautoscaler/product-service-hpa   New size: 3; reason: cpu resource utilization (percentage of request) above target
+25m         Normal    SuccessfulRescale              horizontalpodautoscaler/product-service-hpa   New size: 2; reason: All metrics below target
+9m34s       Normal    SuccessfulRescale              horizontalpodautoscaler/product-service-hpa   New size: 3; reason: cpu resource utilization (percentage of request) above target
+7m2s        Normal    SuccessfulRescale              horizontalpodautoscaler/product-service-hpa   New size: 2; reason: All metrics below target

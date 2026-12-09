@@ -1,0 +1,5 @@
+cart-service      adaptiveops/cart-service:build-4-5a53f0467ada
+frontend          adaptiveops/frontend:build-4-5a53f0467ada
+order-service     adaptiveops/order-service:build-4-5a53f0467ada
+product-service   adaptiveops/product-service:build-4-5a53f0467ada
+user-service      adaptiveops/user-service:build-4-5a53f0467ada

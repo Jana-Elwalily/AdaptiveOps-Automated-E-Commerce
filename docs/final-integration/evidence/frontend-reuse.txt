@@ -1,0 +1,5 @@
+Four instrumented backend images were freshly built.
+Canceled the frontend BuildKit client during sustained VM pressure.
+6271cb4636d852ba6fbf57a5991de1ba154460f9
+6271cb4636d852ba6fbf57a5991de1ba154460f9
+Reused the existing Build 8 frontend image for these identical frontend source trees and same-origin build arguments.

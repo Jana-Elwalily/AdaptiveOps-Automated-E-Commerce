@@ -1,0 +1,19 @@
+5	FAILURE	362054	
+Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
+[2026-12-09T03:48:38.945Z] Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
+[2026-12-09T03:48:48.302Z] + identity=system:serviceaccount:default:adaptiveops-jenkins
+[2026-12-09T03:48:52.616Z] Application image tag: build-5-5a53f0467ada
+[2026-12-09T03:50:11.248Z] + echo All five application images verified
+[2026-12-09T03:50:11.248Z] All five application images verified
+[2026-12-09T03:51:42.485Z] [PASS] Frontend accessibility
+[2026-12-09T03:51:42.485Z] [PASS] User service health
+[2026-12-09T03:53:18.841Z] [FAIL] Product service health: HTTP Error 502: Bad Gateway
+[2026-12-09T03:53:18.841Z] [PASS] Cart service health
+[2026-12-09T03:53:18.841Z] [PASS] Order service health
+[2026-12-09T03:53:19.106Z] [FAIL] Product API: HTTP Error 502: Bad Gateway
+[2026-12-09T03:53:22.374Z] [FAIL] Categories API: HTTP Error 502: Bad Gateway
+[2026-12-09T03:54:13.439Z] CI environment removed successfully
+Stage "Load Images into Kubernetes" skipped due to earlier failure(s)
+Stage "Verify Kubernetes Images" skipped due to earlier failure(s)
+Stage "Deploy and Verify" skipped due to earlier failure(s)
+Finished: FAILURE

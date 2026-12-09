@@ -1,0 +1,4 @@
+Deployed user-service npm audit --omit=dev
+package severity affected-range proposed-package proposed-version major-upgrade
+mongodb	critical	>=3.3.3 <7.8.0	mongoose	9.13.3	true
+mongoose	critical	0.0.3 - 0.0.6 || 5.7.6 - 9.11.4	mongoose	9.13.3	true

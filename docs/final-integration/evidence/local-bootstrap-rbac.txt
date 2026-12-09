@@ -1,0 +1,12 @@
+node/adaptiveops-control-plane condition met
+node/adaptiveops-control-plane condition met
+NAME                        UID                                    CREATED
+adaptiveops-control-plane   1df10906-680e-4a69-9bda-20c6d8996f3f   2026-12-02T20:10:13Z
+default patch deployment/product-service => yes (expected yes)
+default patch deployment/unrelated => no (expected no)
+default get secrets => no (expected no)
+default delete deployments => no (expected no)
+traefik create pods --subresource=portforward => yes (expected yes)
+monitoring create pods --subresource=portforward => yes (expected yes)
+monitoring get secrets => no (expected no)
+kube-system create pods --subresource=portforward => no (expected no)

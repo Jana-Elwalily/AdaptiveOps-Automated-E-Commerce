@@ -1,0 +1,26 @@
+2026-12-09 03:48:29 UTC
+adaptiveops-services	up	9
+kube-state-metrics	up	1
+kubelet-cadvisor	up	1
+prometheus	up	1
+traefik	up	1
+up{job="adaptiveops-services"}
+product-service	product-service-5467544ff8-6qkrx	build-4-5a53f0467ada			1
+cart-service	cart-service-645fc4fd8c-jgjt2	build-4-5a53f0467ada			1
+order-service	order-service-7bfdb9d698-f2sqt	build-4-5a53f0467ada			1
+user-service	user-service-54df9f7b95-fh2nh	build-4-5a53f0467ada			1
+product-service	product-service-5467544ff8-h6v89	build-4-5a53f0467ada			1
+cart-service	cart-service-645fc4fd8c-dprlv	build-4-5a53f0467ada			1
+user-service	user-service-54df9f7b95-snnht	build-4-5a53f0467ada			1
+order-service	order-service-7bfdb9d698-dh2n9	build-4-5a53f0467ada			1
+product-service	product-service-5467544ff8-ck4kh	build-4-5a53f0467ada			1
+http_requests_total{component="product-service",release="build-4-5a53f0467ada"}
+product-service	product-service-5467544ff8-h6v89	build-4-5a53f0467ada	/api/products	200	5
+product-service	product-service-5467544ff8-6qkrx	build-4-5a53f0467ada	/api/categories	200	5
+product-service	product-service-5467544ff8-6qkrx	build-4-5a53f0467ada	/api/products	200	2
+product-service	product-service-5467544ff8-h6v89	build-4-5a53f0467ada	/api/categories	200	2
+http_request_duration_seconds_count{component="product-service",release="build-4-5a53f0467ada"}
+product-service	product-service-5467544ff8-h6v89	build-4-5a53f0467ada	/api/products	200	5
+product-service	product-service-5467544ff8-6qkrx	build-4-5a53f0467ada	/api/categories	200	5
+product-service	product-service-5467544ff8-6qkrx	build-4-5a53f0467ada	/api/products	200	2
+product-service	product-service-5467544ff8-h6v89	build-4-5a53f0467ada	/api/categories	200	2

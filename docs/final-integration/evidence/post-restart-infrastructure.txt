@@ -1,0 +1,44 @@
+2026-12-09 02:48:35 UTC
+12
+               total        used        free      shared  buff/cache   available
+Mem:            11Gi       5.5Gi       286Mi       178Mi       5.8Gi       5.7Gi
+Swap:          4.0Gi       388Ki       4.0Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        59G   47G  9.5G  84% /
+okNAME                        STATUS   ROLES           AGE    VERSION
+adaptiveops-control-plane   Ready    control-plane   6d6h   v1.34.0
+NAME                              READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/cart-service      2/2     2            2           5d4h
+deployment.apps/frontend          2/2     2            2           5d4h
+deployment.apps/order-service     2/2     2            2           5d4h
+deployment.apps/product-service   2/2     2            2           5d5h
+deployment.apps/user-service      2/2     2            2           5d4h
+
+NAME                       READY   AGE
+statefulset.apps/mongodb   0/1     6d6h
+
+NAME                                           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/mongodb-data-mongodb-0   Bound    pvc-ba93cebf-1259-4e6f-a831-8a96de9b0906   1Gi        RWO            standard       <unset>                 6d6h
+
+NAME                                                      REFERENCE                    TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/cart-service-hpa      Deployment/cart-service      cpu: 3%/70%   2         5         2          137m
+horizontalpodautoscaler.autoscaling/frontend-hpa          Deployment/frontend          cpu: 2%/70%   2         5         2          137m
+horizontalpodautoscaler.autoscaling/order-service-hpa     Deployment/order-service     cpu: 5%/70%   2         5         2          137m
+horizontalpodautoscaler.autoscaling/product-service-hpa   Deployment/product-service   cpu: 9%/30%   2         3         2          137m
+horizontalpodautoscaler.autoscaling/user-service-hpa      Deployment/user-service      cpu: 9%/70%   2         5         2          137m
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/traefik   1/1     1            1           6d6h
+
+NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/traefik   ClusterIP   10.96.117.210   <none>        80/TCP,443/TCP   6d6h
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana              0/1     1            0           137m
+deployment.apps/kube-state-metrics   1/1     1            1           137m
+deployment.apps/prometheus           1/1     1            1           137m
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/grafana              ClusterIP   10.96.72.19     <none>        3000/TCP   137m
+service/kube-state-metrics   ClusterIP   10.96.123.243   <none>        8080/TCP   137m
+service/prometheus           ClusterIP   10.96.102.233   <none>        9090/TCP   137m
+NAME                     SERVICE                      AVAILABLE   AGE
+v1beta1.metrics.k8s.io   kube-system/metrics-server   True        137m

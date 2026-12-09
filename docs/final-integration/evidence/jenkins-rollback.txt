@@ -1,0 +1,56 @@
+6	FAILURE	735809	metrics.txt,port-forward.log,previous-images.tsv,prom-port-forward.log,result.txt
+Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
+[2026-12-09T03:54:52.696Z] Checking out Revision 5a53f0467ada09bb65013fe1f02ca04f40bc210f (refs/remotes/origin/feature/final-project-integration)
+[2026-12-09T03:55:01.299Z] + identity=system:serviceaccount:default:adaptiveops-jenkins
+[2026-12-09T03:55:04.709Z] Application image tag: build-6-5a53f0467ada
+[2026-12-09T03:56:16.367Z] + echo All five application images verified
+[2026-12-09T03:56:16.367Z] All five application images verified
+[2026-12-09T03:57:18.847Z] [PASS] Frontend accessibility
+[2026-12-09T03:57:18.847Z] [PASS] User service health
+[2026-12-09T03:57:18.847Z] [PASS] Product service health
+[2026-12-09T03:57:19.104Z] [PASS] Cart service health
+[2026-12-09T03:57:22.375Z] [PASS] Order service health
+[2026-12-09T03:57:22.375Z] [PASS] Product API
+[2026-12-09T03:57:22.375Z] [PASS] Categories API
+[2026-12-09T03:57:30.383Z] PASS: R1: register new user and password not returned
+[2026-12-09T03:57:30.383Z] PASS: R2: Duplicate email rejected
+[2026-12-09T03:57:30.383Z] PASS: S1: Search Match
+[2026-12-09T03:57:30.383Z] PASS: S2: Search No Match
+[2026-12-09T03:57:30.635Z] PASS: S3: Login works
+[2026-12-09T03:57:31.190Z] PASS: S4: wrong password rejected
+[2026-12-09T03:57:31.442Z] PASS: S5.1: adding to cart works
+[2026-12-09T03:57:31.694Z] PASS: S5.2: cart keeps item
+[2026-12-09T03:57:32.610Z] PASS: S6: carts are separate
+[2026-12-09T03:57:33.163Z] PASS: S7: order created
+[2026-12-09T03:57:34.527Z] PASS: S8: payment accepted
+[2026-12-09T03:57:34.527Z] PASS: S9: failed payment
+[2026-12-09T03:57:34.527Z] PASS: S10: duplicate payment rejected
+[2026-12-09T03:58:58.058Z] CI environment removed successfully
+[2026-12-09T04:03:42.141Z] All five Kubernetes images verified
+[2026-12-09T04:04:00.995Z] [PASS] Frontend accessibility
+[2026-12-09T04:04:00.995Z] [PASS] Product API
+[2026-12-09T04:04:00.995Z] [PASS] Categories API
+[2026-12-09T04:04:44.140Z] deployment "user-service" successfully rolled out
+[2026-12-09T04:05:08.093Z] deployment "product-service" successfully rolled out
+[2026-12-09T04:05:09.963Z] deployment "cart-service" successfully rolled out
+[2026-12-09T04:05:12.483Z] deployment "order-service" successfully rolled out
+[2026-12-09T04:05:14.985Z] deployment "frontend" successfully rolled out
+[2026-12-09T04:05:15.238Z] [PASS] Frontend accessibility
+[2026-12-09T04:05:15.495Z] [PASS] Product API
+[2026-12-09T04:05:15.761Z] [PASS] Categories API
+[2026-12-09T04:05:25.905Z] release=build-6-5a53f0467ada requests=13 errors_5xx=0 error_rate=0.00% active_product_pods=3
+[2026-12-09T04:05:25.905Z] [PASS] Fresh release metrics verified
+[2026-12-09T04:05:26.162Z] DEMO: Simulating post-deployment verification failure
+[2026-12-09T04:06:11.929Z] deployment "user-service" successfully rolled out
+[2026-12-09T04:06:29.936Z] deployment "product-service" successfully rolled out
+[2026-12-09T04:06:31.827Z] deployment "cart-service" successfully rolled out
+[2026-12-09T04:06:34.337Z] deployment "order-service" successfully rolled out
+[2026-12-09T04:06:36.835Z] deployment "frontend" successfully rolled out
+[2026-12-09T04:06:51.734Z] [PASS] Frontend accessibility
+[2026-12-09T04:06:51.989Z] [PASS] Product API
+[2026-12-09T04:06:52.550Z] [PASS] Categories API
+[2026-12-09T04:06:52.550Z] ===== AUTOMATIC ROLLBACK SUCCESSFUL =====
+Finished: FAILURE
+release=build-6-5a53f0467ada exit_status=1 recovery=passed
+release=build-6-5a53f0467ada requests=13 errors_5xx=0 error_rate=0.00% active_product_pods=3
+[PASS] Fresh release metrics verified

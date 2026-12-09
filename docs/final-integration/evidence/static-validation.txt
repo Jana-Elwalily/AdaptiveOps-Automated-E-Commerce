@@ -1,0 +1,20 @@
+Terraform formatting PASS
+Terraform init -backend=false -lockfile=readonly succeeded in a temporary copy.
+AWS 5.100.0 and random 3.9.1 pinned provider schemas validated successfully. No AWS API call or plan.
+
+playbook: site.yml
+PLAY RECAP *********************************************************************
+localhost                  : ok=4    changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=4    changed=0    unreachable=0    failed=0    skipped=7    rescued=0    ignored=0   
+
+test_baseline_excludes_other_pods_and_uses_fresh_release_selector (ci.test_check_metrics.MetricsObservationTest.test_baseline_excludes_other_pods_and_uses_fresh_release_selector) ... ok
+test_counter_reset_rejects_window (ci.test_check_metrics.MetricsObservationTest.test_counter_reset_rejects_window) ... ok
+test_delta_counts_requests_and_errors_inside_window (ci.test_check_metrics.MetricsObservationTest.test_delta_counts_requests_and_errors_inside_window) ... ok
+test_no_fresh_samples_fails_closed (ci.test_check_metrics.MetricsObservationTest.test_no_fresh_samples_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
