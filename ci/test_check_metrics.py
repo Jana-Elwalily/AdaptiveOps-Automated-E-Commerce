@@ -7,7 +7,7 @@ from check_metrics import BACKENDS, Sample, wait_for_snapshot
 class MetricsObservationTest(TestCase):
     processes = {f"{service}-pod": 123 for service in BACKENDS}
     product = "product-service-pod"
-    targets = [Sample({"component": service, "pod": f"{service}-pod"}, 1) for service in BACKENDS]
+    targets = [Sample({"component": service, "pod": f"{service}-pod"}, 1100) for service in BACKENDS]
     starts = [Sample({"pod": pod}, start) for pod, start in processes.items()]
 
     def samples(self, success_count, error_count=0):
@@ -35,6 +35,21 @@ class MetricsObservationTest(TestCase):
         query.side_effect = [self.targets, self.starts, self.samples(111, 1)]
         baseline = ({self.product: 123}, {(self.product, "200"): 100})
         self.assertEqual(wait_for_snapshot("prometheus", "build-123", 1000, baseline), (12, 1, 1))
+
+    @patch("check_metrics.time.sleep", return_value=None)
+    @patch("check_metrics.query")
+    def test_waits_for_lagging_target_instead_of_comparing_a_subset(self, query, _sleep):
+        other_pod = "product-second-pod"
+        labels = {"component": "product-service", "pod": other_pod}
+        query.side_effect = [
+            self.targets + [Sample(labels, 999)],
+            self.targets + [Sample(labels, 1100)],
+            self.starts + [Sample({"pod": other_pod}, 123)],
+            self.samples(112),
+        ]
+        baseline = ({self.product: 123, other_pod: 123}, {(self.product, "200"): 100})
+        result = wait_for_snapshot("prometheus", "build-123", 1000, baseline)
+        self.assertEqual(result, (12, 0, 1))
 
     @patch("check_metrics.query")
     def test_counter_reset_rejects_window(self, query):

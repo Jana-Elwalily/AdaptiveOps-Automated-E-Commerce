@@ -16,6 +16,11 @@ PROBE_COUNT = 12
 MAX_ERROR_RATE = 0.05
 MAX_SAMPLE_AGE = 18
 WAIT_SECONDS = 55
+WINDOW_ATTEMPTS = 2
+
+
+class ProductTargetsChanged(RuntimeError):
+    """Product replicas changed during a valid scrape window."""
 
 
 @dataclass
@@ -53,9 +58,11 @@ def wait_for_snapshot(url, release, after=0, baseline=None):
     reason = "no fresh observations"
     while time.monotonic() < deadline:
         try:
-            targets = query(url, f'({up}) and ({fresh} >= {after:.3f})')
+            targets = query(url, f'{fresh} and ({up})')
             if {sample.labels["component"] for sample in targets} != BACKENDS:
                 raise ValueError("waiting for fresh ready targets for all four backend services")
+            if any(sample.value < after for sample in targets):
+                raise ValueError("waiting for every ready target to be scraped after the probes")
             pods = {sample.labels["pod"] for sample in targets}
             processes = {
                 sample.labels["pod"]: sample.value
@@ -77,8 +84,11 @@ def wait_for_snapshot(url, release, after=0, baseline=None):
             if baseline is None:
                 return product_processes, counts
             previous_processes, previous_counts = baseline
-            if product_processes != previous_processes:
-                raise RuntimeError("product pod membership or process start changed in the observation window")
+            shared_pods = product_processes.keys() & previous_processes.keys()
+            if any(product_processes[pod] != previous_processes[pod] for pod in shared_pods):
+                raise RuntimeError("a product process restarted in the observation window")
+            if product_processes.keys() != previous_processes.keys():
+                raise ProductTargetsChanged("product replica membership changed in the observation window")
             if any(counts.get(key, -1) < value for key, value in previous_counts.items()):
                 raise RuntimeError("product request counters reset or disappeared in the observation window")
             deltas = {key: value - previous_counts.get(key, 0) for key, value in counts.items()}
@@ -97,6 +107,24 @@ def wait_for_snapshot(url, release, after=0, baseline=None):
     raise RuntimeError(f"Prometheus observations unavailable after {WAIT_SECONDS}s ({reason})")
 
 
+def send_probes(base_url):
+    failures = 0
+    for sequence in range(PROBE_COUNT):
+        path = PROBE_PATHS[sequence % len(PROBE_PATHS)]
+        try:
+            response = requests.get(f"{base_url.rstrip('/')}{path}", timeout=4)
+            response.raise_for_status()
+            payload = response.json()
+            if path == "/api/products":
+                payload = payload.get("products") if isinstance(payload, dict) else None
+            if response.status_code != 200 or not isinstance(payload, list):
+                failures += 1
+        except (requests.RequestException, ValueError):
+            failures += 1
+    if failures:
+        raise RuntimeError(f"{failures}/{PROBE_COUNT} controlled HTTP probes failed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--release", required=True)
@@ -105,24 +133,21 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", args.release):
         parser.error("release must be a valid Docker tag")
     url = os.environ.get("PROMETHEUS_URL", "http://127.0.0.1:19090/api/v1/query")
-    baseline = wait_for_snapshot(url, args.release)
-    probe_failures = 0
-    for sequence in range(PROBE_COUNT):
-        path = PROBE_PATHS[sequence % len(PROBE_PATHS)]
+
+    for attempt in range(WINDOW_ATTEMPTS):
+        baseline = wait_for_snapshot(url, args.release)
+        send_probes(args.base_url)
         try:
-            response = requests.get(f"{args.base_url.rstrip('/')}{path}", timeout=4)
-            response.raise_for_status()
-            payload = response.json()
-            if path == "/api/products":
-                payload = payload.get("products") if isinstance(payload, dict) else None
-            if response.status_code != 200 or not isinstance(payload, list):
-                probe_failures += 1
-        except (requests.RequestException, ValueError):
-            probe_failures += 1
-    total, errors, active = wait_for_snapshot(url, args.release, time.time(), baseline)
+            total, errors, active = wait_for_snapshot(url, args.release, time.time(), baseline)
+            break
+        except ProductTargetsChanged:
+            if attempt + 1 == WINDOW_ATTEMPTS:
+                raise
+            print("Product replica membership changed. Starting a new observation window.")
+
     print(f"release={args.release} requests={total:.0f} errors_5xx={errors:.0f} "
-          f"error_rate={errors / total:.2%} active_product_pods={active} probe_failures={probe_failures}")
-    if probe_failures or errors / total > MAX_ERROR_RATE:
+          f"error_rate={errors / total:.2%} active_product_pods={active}")
+    if errors / total > MAX_ERROR_RATE:
         raise RuntimeError("release exceeds the HTTP verification failure threshold")
     print("[PASS] Fresh release metrics verified")
 
