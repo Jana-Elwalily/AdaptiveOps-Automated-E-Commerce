@@ -3,6 +3,10 @@ services:
     container_name: !reset null
     ports: !reset []
     restart: "no"
+    # mongosh startup can exceed the developer timeout on a busy VM.
+    healthcheck:
+      timeout: 20s
+      start_period: 30s
 
   user-service:
     container_name: !reset null
